@@ -26,16 +26,22 @@
     if (!target) return;
     const search = document.querySelector("[data-lawyer-search]");
     const specialty = document.querySelector("[data-lawyer-specialty]");
-    const city = document.querySelector("[data-lawyer-city]");
+    const citySelect = document.querySelector("[data-lawyer-city]");
+    const city = citySelect.closest("[data-city-picker]")?.querySelector("[data-city-input]") || citySelect;
     const count = document.querySelector("[data-lawyer-count]");
     const params = new URLSearchParams(window.location.search);
     if (params.get("search")) search.value = params.get("search");
     if (params.get("specialty")) specialty.value = params.get("specialty");
+    if (params.get("city")) {
+      city.value = params.get("city");
+      city.dataset.citySelected = params.get("city");
+      window.MOWAKAL_CITIES?.select?.(citySelect, params.get("city"), false).then(() => apply()).catch(() => {});
+    }
 
     const apply = () => {
       const searchValue = search.value.trim().toLowerCase();
       const selectedSpecialty = specialty.value;
-      const selectedCity = city.value;
+      const selectedCity = city.dataset.citySelected || window.MOWAKAL_CITIES?.canonical?.(city.value) || city.value;
       const filtered = data.lawyers.filter((lawyer) => {
         const matchesSearch = !searchValue || [lawyer.name, lawyer.specialty, lawyer.city, lawyer.bio].join(" ").toLowerCase().includes(searchValue);
         const matchesSpecialty = !selectedSpecialty || lawyer.specialty === selectedSpecialty;
@@ -47,11 +53,15 @@
     };
 
     [search, specialty, city].forEach((control) => control.addEventListener("input", apply));
+    city.addEventListener("change", apply);
+    citySelect.addEventListener("change", apply);
     target.addEventListener("click", (event) => {
       if (event.target.closest("[data-clear-filters]")) {
         search.value = "";
         specialty.value = "";
         city.value = "";
+        citySelect.selectedIndex = 0;
+        delete city.dataset.citySelected;
         apply();
       }
     });

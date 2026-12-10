@@ -24,9 +24,8 @@
     if (!form) return;
     const api = window.MOWAKAL_API;
     if (api.enabled && (!api.hasToken || api.user?.role !== "client")) {
-      const host = document.querySelector("[data-request-steps]");
       form.hidden = true;
-      host.insertAdjacentHTML("afterend", '<section class="card card--padded"><h2>سجّل الدخول لإرسال طلبك</h2><p>تُحفظ تفاصيل الطلب في حساب العميل، ولا نجمع وقائع قانونية قبل تسجيل الدخول.</p><a class="button button--primary" href="login.html">تسجيل الدخول</a></section>');
+      form.insertAdjacentHTML("afterend", '<section class="card card--padded request-login-gate"><h2>سجّل الدخول لإرسال طلبك</h2><p>تُحفظ تفاصيل الطلب في حساب العميل، ولا نجمع وقائع قانونية قبل تسجيل الدخول.</p><a class="button button--primary" href="login.html">تسجيل الدخول</a></section>');
       return;
     }
     const progress = document.querySelector("[data-request-progress]");

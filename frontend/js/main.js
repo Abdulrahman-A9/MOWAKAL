@@ -282,8 +282,11 @@
       const query = new URLSearchParams();
       const value = searchForm.querySelector("[name=search]").value.trim();
       const specialty = searchForm.querySelector("[name=specialty]").value;
+      const cityField = searchForm.querySelector('[name="city"]');
+      const city = cityField?.dataset.citySelected || window.MOWAKAL_CITIES?.canonical?.(cityField?.value) || cityField?.value || "";
       if (value) query.set("search", value);
       if (specialty) query.set("specialty", specialty);
+      if (city) query.set("city", city);
       window.location.href = "client/lawyers.html" + (query.toString() ? "?" + query : "");
     });
   }
@@ -348,6 +351,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     window.MOWAKAL_NAV.initNavigation();
     window.MOWAKAL_NAV.initPublicHeader();
+    window.MOWAKAL_NAV.initFooter();
     updatePublicHeader(api.hasToken ? api.user : null);
     ui.bindUI();
     initPage().catch((error) => {

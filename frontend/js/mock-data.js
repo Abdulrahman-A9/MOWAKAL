@@ -20,12 +20,12 @@ window.MOWAKAL_DATA = {
     { id: "SERV-010", name: "خدمات التنفيذ", category: "التنفيذ", description: "متابعة طلبات التنفيذ والإجراءات المرتبطة بها.", type: "متابعة إجراء", icon: "↗", active: true, createdAt: "2026-09-01" }
   ],
   lawyers: [
-    { id: "LAW-001", name: "د. نورة العتيبي", initials: "نع", specialty: "القانون التجاري", city: "الرياض", experience: 12, rating: 4.9, reviews: 86, license: "رخصة مهنية ١٢٤٨٣", price: "من ٤٥٠ ريالًا", availability: "متاحة هذا الأسبوع", verified: true, bio: "مستشارة قانونية متخصصة في تأسيس الشركات والعقود التجارية وتسوية المنازعات بأسلوب عملي واضح.", services: ["العقود التجارية", "حوكمة الشركات", "تأسيس المنشآت"] },
-    { id: "LAW-002", name: "أحمد السبيعي", initials: "اس", specialty: "القضايا العمالية", city: "جدة", experience: 9, rating: 4.8, reviews: 64, license: "رخصة مهنية ١١٠٢٦", price: "من ٣٥٠ ريالًا", availability: "متاح غدًا", verified: true, bio: "محامٍ يركز على أنظمة العمل واللوائح الداخلية وصياغة الحلول المتوازنة للمنشآت والأفراد.", services: ["نزاعات العمل", "لوائح الموارد البشرية", "الاستشارات العمالية"] },
-    { id: "LAW-003", name: "سارة الحربي", initials: "سح", specialty: "القانون العقاري", city: "الدمام", experience: 8, rating: 4.7, reviews: 51, license: "رخصة مهنية ١٣٦٨٢", price: "من ٣٠٠ ريال", availability: "متاحة بعد يومين", verified: true, bio: "تقدم استشارات متخصصة في عقود الإيجار والبيع والشراكات والنزاعات المرتبطة بالعقار.", services: ["عقود الإيجار", "البيع والشراكة", "النزاعات العقارية"] },
-    { id: "LAW-004", name: "خالد القحطاني", initials: "خق", specialty: "القانون الجنائي", city: "مكة المكرمة", experience: 15, rating: 4.9, reviews: 73, license: "رخصة مهنية ١٠٨٤٤", price: "من ٥٠٠ ريال", availability: "متاح هذا الأسبوع", verified: true, bio: "محامٍ متمرس في الترافع وإدارة الملفات الجنائية مع اهتمام خاص بوضوح الخطوات للعميل.", services: ["الترافع الجنائي", "التحقيقات", "الاستشارات العاجلة"] },
-    { id: "LAW-005", name: "ريم الغامدي", initials: "رغ", specialty: "الأحوال الشخصية", city: "المدينة المنورة", experience: 7, rating: 4.8, reviews: 48, license: "رخصة مهنية ١٤١٠٥", price: "من ٢٥٠ ريالًا", availability: "متاحة اليوم", verified: true, bio: "تساعد الأسر على فهم الخيارات النظامية وإدارة قضايا الأحوال الشخصية بحساسية وخصوصية.", services: ["النفقة والحضانة", "التركات", "الوصايا"] },
-    { id: "LAW-006", name: "يوسف المطيري", initials: "يم", specialty: "الملكية الفكرية", city: "الرياض", experience: 10, rating: 4.6, reviews: 39, license: "رخصة مهنية ١٢٢٩٠", price: "من ٤٠٠ ريال", availability: "متاح الأسبوع المقبل", verified: true, bio: "مستشار في حماية العلامات التجارية وحقوق المؤلف وصياغة اتفاقيات الاستخدام والترخيص.", services: ["العلامات التجارية", "حقوق المؤلف", "اتفاقيات الترخيص"] }
+    { id: "1", name: "د. نورة العتيبي", initials: "نع", specialty: "القانون التجاري", city: "الرياض", experience: 12, rating: 4.9, reviews: 86, license: "رخصة مهنية ١٢٤٨٣", price: "من ٤٥٠ ريالًا", availability: "متاحة هذا الأسبوع", verified: true, bio: "مستشارة قانونية متخصصة في تأسيس الشركات والعقود التجارية وتسوية المنازعات بأسلوب عملي واضح.", services: ["العقود التجارية", "حوكمة الشركات", "تأسيس المنشآت"] },
+    { id: "2", name: "أحمد السبيعي", initials: "اس", specialty: "القضايا العمالية", city: "جدة", experience: 9, rating: 4.8, reviews: 64, license: "رخصة مهنية ١١٠٢٦", price: "من ٣٥٠ ريالًا", availability: "متاح غدًا", verified: true, bio: "محامٍ يركز على أنظمة العمل واللوائح الداخلية وصياغة الحلول المتوازنة للمنشآت والأفراد.", services: ["نزاعات العمل", "لوائح الموارد البشرية", "الاستشارات العمالية"] },
+    { id: "3", name: "سارة الحربي", initials: "سح", specialty: "القانون العقاري", city: "الدمام", experience: 8, rating: 4.7, reviews: 51, license: "رخصة مهنية ١٣٦٨٢", price: "من ٣٠٠ ريال", availability: "متاحة بعد يومين", verified: true, bio: "تقدم استشارات متخصصة في عقود الإيجار والبيع والشراكات والنزاعات المرتبطة بالعقار.", services: ["عقود الإيجار", "البيع والشراكة", "النزاعات العقارية"] },
+    { id: "4", name: "خالد القحطاني", initials: "خق", specialty: "القانون الجنائي", city: "مكة المكرمة", experience: 15, rating: 4.9, reviews: 73, license: "رخصة مهنية ١٠٨٤٤", price: "من ٥٠٠ ريال", availability: "متاح هذا الأسبوع", verified: true, bio: "محامٍ متمرس في الترافع وإدارة الملفات الجنائية مع اهتمام خاص بوضوح الخطوات للعميل.", services: ["الترافع الجنائي", "التحقيقات", "الاستشارات العاجلة"] },
+    { id: "5", name: "ريم الغامدي", initials: "رغ", specialty: "الأحوال الشخصية", city: "المدينة المنورة", experience: 7, rating: 4.8, reviews: 48, license: "رخصة مهنية ١٤١٠٥", price: "من ٢٥٠ ريالًا", availability: "متاحة اليوم", verified: true, bio: "تساعد الأسر على فهم الخيارات النظامية وإدارة قضايا الأحوال الشخصية بحساسية وخصوصية.", services: ["النفقة والحضانة", "التركات", "الوصايا"] },
+    { id: "6", name: "يوسف المطيري", initials: "يم", specialty: "الملكية الفكرية", city: "الرياض", experience: 10, rating: 4.6, reviews: 39, license: "رخصة مهنية ١٢٢٩٠", price: "من ٤٠٠ ريال", availability: "متاح الأسبوع المقبل", verified: true, bio: "مستشار في حماية العلامات التجارية وحقوق المؤلف وصياغة اتفاقيات الاستخدام والترخيص.", services: ["العلامات التجارية", "حقوق المؤلف", "اتفاقيات الترخيص"] }
   ],
   clients: [
     { id: "CLI-001", name: "شركة مدار للتقنية", initials: "مت", email: "legal@madar.sa", phone: "0500000001", city: "الرياض", status: "active", requests: 6, cases: 2 },
@@ -34,26 +34,26 @@ window.MOWAKAL_DATA = {
     { id: "CLI-004", name: "متجر نواة", initials: "من", email: "hello@nawaat.sa", phone: "0500000004", city: "الدمام", status: "suspended", requests: 3, cases: 0 }
   ],
   requests: [
-    { id: "REQ-1001", clientId: "CLI-001", lawyerId: "LAW-001", serviceId: "SERV-004", title: "مراجعة اتفاقية توريد", description: "مراجعة اتفاقية توريد تقنية قبل توقيعها مع الشريك.", status: "in_progress", urgency: "عادية", city: "الرياض", createdAt: "2026-09-20", updatedAt: "منذ ساعتين", documentIds: ["DOC-001"], appointmentId: "APT-001", paymentId: "PAY-001", timeline: ["created", "submitted", "reviewed", "assigned", "accepted", "in_progress"] },
-    { id: "REQ-1002", clientId: "CLI-001", lawyerId: "LAW-002", serviceId: "SERV-007", title: "مراجعة لائحة الموارد البشرية", description: "مراجعة اللائحة الداخلية وتوافقها مع نظام العمل.", status: "waiting_lawyer", urgency: "عالية", city: "الرياض", createdAt: "2026-09-24", updatedAt: "اليوم", documentIds: [], appointmentId: null, paymentId: null, timeline: ["created", "submitted", "reviewed", "assigned"] },
+    { id: "REQ-1001", clientId: "CLI-001", lawyerId: "1", serviceId: "SERV-004", title: "مراجعة اتفاقية توريد", description: "مراجعة اتفاقية توريد تقنية قبل توقيعها مع الشريك.", status: "in_progress", urgency: "عادية", city: "الرياض", createdAt: "2026-09-20", updatedAt: "منذ ساعتين", documentIds: ["DOC-001"], appointmentId: "APT-001", paymentId: "PAY-001", timeline: ["created", "submitted", "reviewed", "assigned", "accepted", "in_progress"] },
+    { id: "REQ-1002", clientId: "CLI-001", lawyerId: "2", serviceId: "SERV-007", title: "مراجعة لائحة الموارد البشرية", description: "مراجعة اللائحة الداخلية وتوافقها مع نظام العمل.", status: "waiting_lawyer", urgency: "عالية", city: "الرياض", createdAt: "2026-09-24", updatedAt: "اليوم", documentIds: [], appointmentId: null, paymentId: null, timeline: ["created", "submitted", "reviewed", "assigned"] },
     { id: "REQ-1003", clientId: "CLI-003", lawyerId: null, serviceId: "SERV-001", title: "استشارة حول عقد إيجار", description: "أحتاج إلى فهم الالتزامات قبل تجديد عقد الإيجار.", status: "under_review", urgency: "عادية", city: "الرياض", createdAt: "2026-09-25", updatedAt: "منذ ٣ ساعات", documentIds: [], appointmentId: null, paymentId: null, timeline: ["created", "submitted", "reviewed"] },
-    { id: "REQ-1004", clientId: "CLI-002", lawyerId: "LAW-003", serviceId: "SERV-008", title: "نزاع على عقد بيع عقار", description: "دراسة المستندات المتعلقة بعقد بيع عقار تجاري.", status: "completed", urgency: "عادية", city: "جدة", createdAt: "2026-08-14", updatedAt: "١٨ سبتمبر ٢٠٢٦", documentIds: ["DOC-003"], appointmentId: "APT-003", paymentId: "PAY-003", timeline: ["created", "submitted", "reviewed", "assigned", "accepted", "in_progress", "completed"] }
+    { id: "REQ-1004", clientId: "CLI-002", lawyerId: "3", serviceId: "SERV-008", title: "نزاع على عقد بيع عقار", description: "دراسة المستندات المتعلقة بعقد بيع عقار تجاري.", status: "completed", urgency: "عادية", city: "جدة", createdAt: "2026-08-14", updatedAt: "١٨ سبتمبر ٢٠٢٦", documentIds: ["DOC-003"], appointmentId: "APT-003", paymentId: "PAY-003", timeline: ["created", "submitted", "reviewed", "assigned", "accepted", "in_progress", "completed"] }
   ],
   consultations: [
-    { id: "CONS-1048", requestId: "REQ-1001", clientId: "CLI-001", lawyerId: "LAW-001", subject: "مراجعة عقد شراكة", date: "٢٨ سبتمبر ٢٠٢٦", time: "١١:٠٠ صباحًا", method: "مكالمة مرئية", status: "scheduled" },
-    { id: "CONS-1041", requestId: "REQ-1002", clientId: "CLI-001", lawyerId: "LAW-002", subject: "استشارة في لائحة العمل", date: "٣٠ سبتمبر ٢٠٢٦", time: "٤:٠٠ مساءً", method: "مكالمة هاتفية", status: "pending" },
-    { id: "CONS-1019", requestId: "REQ-1004", clientId: "CLI-002", lawyerId: "LAW-003", subject: "نزاع على عقد إيجار", date: "١٢ سبتمبر ٢٠٢٦", time: "١:٠٠ مساءً", method: "مكالمة مرئية", status: "completed" }
+    { id: "CONS-1048", requestId: "REQ-1001", clientId: "CLI-001", lawyerId: "1", subject: "مراجعة عقد شراكة", date: "٢٨ سبتمبر ٢٠٢٦", time: "١١:٠٠ صباحًا", method: "مكالمة مرئية", status: "scheduled" },
+    { id: "CONS-1041", requestId: "REQ-1002", clientId: "CLI-001", lawyerId: "2", subject: "استشارة في لائحة العمل", date: "٣٠ سبتمبر ٢٠٢٦", time: "٤:٠٠ مساءً", method: "مكالمة هاتفية", status: "pending" },
+    { id: "CONS-1019", requestId: "REQ-1004", clientId: "CLI-002", lawyerId: "3", subject: "نزاع على عقد إيجار", date: "١٢ سبتمبر ٢٠٢٦", time: "١:٠٠ مساءً", method: "مكالمة مرئية", status: "completed" }
   ],
   cases: [
-    { id: "CASE-2001", clientId: "CLI-001", lawyerId: "LAW-001", requestId: "REQ-1001", title: "نزاع عقد توريد", type: "تجاري", status: "active", stage: "مراجعة المستندات", nextEvent: "جلسة متابعة ٢٨ سبتمبر", updatedAt: "منذ ساعتين", notes: ["تم استلام النسخة المحدثة من الاتفاقية."] },
-    { id: "CASE-2002", clientId: "CLI-002", lawyerId: "LAW-003", requestId: "REQ-1004", title: "دراسة عقد بيع عقار", type: "عقاري", status: "closed", stage: "مكتملة", nextEvent: "لا توجد مواعيد قادمة", updatedAt: "١٨ سبتمبر ٢٠٢٦", notes: ["أغلقت القضية بعد تسليم الرأي القانوني."] },
-    { id: "CASE-2003", clientId: "CLI-003", lawyerId: "LAW-005", requestId: "REQ-1003", title: "استشارة أحوال شخصية", type: "أحوال شخصية", status: "new", stage: "تحديد نطاق الخدمة", nextEvent: "بانتظار تحديد موعد", updatedAt: "اليوم", notes: [] }
+    { id: "CASE-2001", clientId: "CLI-001", lawyerId: "1", requestId: "REQ-1001", title: "نزاع عقد توريد", type: "تجاري", status: "active", stage: "مراجعة المستندات", nextEvent: "جلسة متابعة ٢٨ سبتمبر", updatedAt: "منذ ساعتين", notes: ["تم استلام النسخة المحدثة من الاتفاقية."] },
+    { id: "CASE-2002", clientId: "CLI-002", lawyerId: "3", requestId: "REQ-1004", title: "دراسة عقد بيع عقار", type: "عقاري", status: "closed", stage: "مكتملة", nextEvent: "لا توجد مواعيد قادمة", updatedAt: "١٨ سبتمبر ٢٠٢٦", notes: ["أغلقت القضية بعد تسليم الرأي القانوني."] },
+    { id: "CASE-2003", clientId: "CLI-003", lawyerId: "5", requestId: "REQ-1003", title: "استشارة أحوال شخصية", type: "أحوال شخصية", status: "new", stage: "تحديد نطاق الخدمة", nextEvent: "بانتظار تحديد موعد", updatedAt: "اليوم", notes: [] }
   ],
   appointments: [
-    { id: "APT-001", requestId: "REQ-1001", clientId: "CLI-001", lawyerId: "LAW-001", title: "مراجعة اتفاقية التوريد", date: "2026-09-28", time: "11:00", method: "مكالمة مرئية", status: "scheduled" },
-    { id: "APT-002", requestId: "REQ-1002", clientId: "CLI-001", lawyerId: "LAW-002", title: "جلسة استشارة عمالية", date: "2026-09-30", time: "16:00", method: "مكالمة هاتفية", status: "pending" },
-    { id: "APT-003", requestId: "REQ-1004", clientId: "CLI-002", lawyerId: "LAW-003", title: "تسليم الرأي القانوني", date: "2026-09-12", time: "13:00", method: "مكالمة مرئية", status: "completed" },
-    { id: "APT-004", requestId: "REQ-1003", clientId: "CLI-003", lawyerId: "LAW-005", title: "تحديد نطاق الاستشارة", date: "2026-10-03", time: "10:00", method: "مكالمة هاتفية", status: "pending" }
+    { id: "APT-001", requestId: "REQ-1001", clientId: "CLI-001", lawyerId: "1", title: "مراجعة اتفاقية التوريد", date: "2026-09-28", time: "11:00", method: "مكالمة مرئية", status: "scheduled" },
+    { id: "APT-002", requestId: "REQ-1002", clientId: "CLI-001", lawyerId: "2", title: "جلسة استشارة عمالية", date: "2026-09-30", time: "16:00", method: "مكالمة هاتفية", status: "pending" },
+    { id: "APT-003", requestId: "REQ-1004", clientId: "CLI-002", lawyerId: "3", title: "تسليم الرأي القانوني", date: "2026-09-12", time: "13:00", method: "مكالمة مرئية", status: "completed" },
+    { id: "APT-004", requestId: "REQ-1003", clientId: "CLI-003", lawyerId: "5", title: "تحديد نطاق الاستشارة", date: "2026-10-03", time: "10:00", method: "مكالمة هاتفية", status: "pending" }
   ],
   documents: [
     { id: "DOC-001", name: "اتفاقية التوريد - مدار", ownerId: "CLI-001", requestId: "REQ-1001", caseId: "CASE-2001", type: "PDF", uploadedAt: "٢٠ سبتمبر ٢٠٢٦", status: "تمت المراجعة", category: "request" },
@@ -63,21 +63,21 @@ window.MOWAKAL_DATA = {
     { id: "DOC-005", name: "الهوية الوطنية", ownerId: "CLI-003", requestId: null, caseId: null, type: "صورة", uploadedAt: "٢٥ سبتمبر ٢٠٢٦", status: "بيانات وصفية فقط", category: "profile" }
   ],
   payments: [
-    { id: "PAY-001", invoice: "INV-501", clientId: "CLI-001", lawyerId: "LAW-001", requestId: "REQ-1001", amount: "٤٥٠ ريال", status: "paid", date: "٢٠ سبتمبر ٢٠٢٦", dueDate: "٢٠ سبتمبر ٢٠٢٦" },
-    { id: "PAY-002", invoice: "INV-502", clientId: "CLI-001", lawyerId: "LAW-002", requestId: "REQ-1002", amount: "٣٥٠ ريال", status: "pending", date: "٢٤ سبتمبر ٢٠٢٦", dueDate: "٣٠ سبتمبر ٢٠٢٦" },
-    { id: "PAY-003", invoice: "INV-503", clientId: "CLI-002", lawyerId: "LAW-003", requestId: "REQ-1004", amount: "٦٠٠ ريال", status: "paid", date: "١٤ أغسطس ٢٠٢٦", dueDate: "١٤ أغسطس ٢٠٢٦" },
-    { id: "PAY-004", invoice: "INV-504", clientId: "CLI-003", lawyerId: "LAW-005", requestId: "REQ-1003", amount: "٢٥٠ ريال", status: "unpaid", date: "٢٥ سبتمبر ٢٠٢٦", dueDate: "٣ أكتوبر ٢٠٢٦" }
+    { id: "PAY-001", invoice: "INV-501", clientId: "CLI-001", lawyerId: "1", requestId: "REQ-1001", amount: "٤٥٠ ريال", status: "paid", date: "٢٠ سبتمبر ٢٠٢٦", dueDate: "٢٠ سبتمبر ٢٠٢٦" },
+    { id: "PAY-002", invoice: "INV-502", clientId: "CLI-001", lawyerId: "2", requestId: "REQ-1002", amount: "٣٥٠ ريال", status: "pending", date: "٢٤ سبتمبر ٢٠٢٦", dueDate: "٣٠ سبتمبر ٢٠٢٦" },
+    { id: "PAY-003", invoice: "INV-503", clientId: "CLI-002", lawyerId: "3", requestId: "REQ-1004", amount: "٦٠٠ ريال", status: "paid", date: "١٤ أغسطس ٢٠٢٦", dueDate: "١٤ أغسطس ٢٠٢٦" },
+    { id: "PAY-004", invoice: "INV-504", clientId: "CLI-003", lawyerId: "5", requestId: "REQ-1003", amount: "٢٥٠ ريال", status: "unpaid", date: "٢٥ سبتمبر ٢٠٢٦", dueDate: "٣ أكتوبر ٢٠٢٦" }
   ],
   messages: [
-    { id: "MSG-001", clientId: "CLI-001", lawyerId: "LAW-001", subject: "اتفاقية التوريد", messages: [{ from: "lawyer", text: "مرحبًا، راجعت النسخة الأخيرة من الاتفاقية وسأرسل الملاحظات خلال اليوم.", time: "١٠:٣٠ ص" }, { from: "client", text: "شكرًا، أحتاج التركيز على بند الجزاءات ومدة التوريد.", time: "١١:٠٥ ص" }] },
-    { id: "MSG-002", clientId: "CLI-001", lawyerId: "LAW-002", subject: "لائحة الموارد البشرية", messages: [{ from: "lawyer", text: "تم استلام اللائحة، وسأعود إليكم بعد إتمام المراجعة الأولية.", time: "أمس" }] },
-    { id: "MSG-003", clientId: "CLI-002", lawyerId: "LAW-003", subject: "عقد بيع العقار", messages: [{ from: "client", text: "هل يمكن توضيح أثر البند الرابع في الرأي النهائي؟", time: "١٨ سبتمبر" }] }
+    { id: "MSG-001", clientId: "CLI-001", lawyerId: "1", subject: "اتفاقية التوريد", messages: [{ from: "lawyer", text: "مرحبًا، راجعت النسخة الأخيرة من الاتفاقية وسأرسل الملاحظات خلال اليوم.", time: "١٠:٣٠ ص" }, { from: "client", text: "شكرًا، أحتاج التركيز على بند الجزاءات ومدة التوريد.", time: "١١:٠٥ ص" }] },
+    { id: "MSG-002", clientId: "CLI-001", lawyerId: "2", subject: "لائحة الموارد البشرية", messages: [{ from: "lawyer", text: "تم استلام اللائحة، وسأعود إليكم بعد إتمام المراجعة الأولية.", time: "أمس" }] },
+    { id: "MSG-003", clientId: "CLI-002", lawyerId: "3", subject: "عقد بيع العقار", messages: [{ from: "client", text: "هل يمكن توضيح أثر البند الرابع في الرأي النهائي؟", time: "١٨ سبتمبر" }] }
   ],
   verifications: [
-    { id: "VER-001", lawyerId: "LAW-001", name: "د. نورة العتيبي", license: "١٢٤٨٣", specialty: "القانون التجاري", city: "الرياض", submittedAt: "منذ ٣ ساعات", status: "under_review", experience: "١٢ سنة", documents: ["رخصة مهنية", "سجل تدريبي"] },
-    { id: "VER-002", lawyerId: "LAW-002", name: "أحمد السبيعي", license: "١١٠٢٦", specialty: "القضايا العمالية", city: "جدة", submittedAt: "أمس", status: "pending", experience: "٩ سنوات", documents: ["رخصة مهنية"] },
-    { id: "VER-003", lawyerId: "LAW-003", name: "سارة الحربي", license: "١٣٦٨٢", specialty: "القانون العقاري", city: "الدمام", submittedAt: "٢٣ سبتمبر ٢٠٢٦", status: "approved", experience: "٨ سنوات", documents: ["رخصة مهنية", "شهادة خبرة"] },
-    { id: "VER-004", lawyerId: "LAW-005", name: "ريم الغامدي", license: "١٤١٠٥", specialty: "الأحوال الشخصية", city: "المدينة المنورة", submittedAt: "٢٢ سبتمبر ٢٠٢٦", status: "more_info", experience: "٧ سنوات", documents: ["رخصة مهنية"] }
+    { id: "VER-001", lawyerId: "1", name: "د. نورة العتيبي", license: "١٢٤٨٣", specialty: "القانون التجاري", city: "الرياض", submittedAt: "منذ ٣ ساعات", status: "under_review", experience: "١٢ سنة", documents: ["رخصة مهنية", "سجل تدريبي"] },
+    { id: "VER-002", lawyerId: "2", name: "أحمد السبيعي", license: "١١٠٢٦", specialty: "القضايا العمالية", city: "جدة", submittedAt: "أمس", status: "pending", experience: "٩ سنوات", documents: ["رخصة مهنية"] },
+    { id: "VER-003", lawyerId: "3", name: "سارة الحربي", license: "١٣٦٨٢", specialty: "القانون العقاري", city: "الدمام", submittedAt: "٢٣ سبتمبر ٢٠٢٦", status: "approved", experience: "٨ سنوات", documents: ["رخصة مهنية", "شهادة خبرة"] },
+    { id: "VER-004", lawyerId: "5", name: "ريم الغامدي", license: "١٤١٠٥", specialty: "الأحوال الشخصية", city: "المدينة المنورة", submittedAt: "٢٢ سبتمبر ٢٠٢٦", status: "more_info", experience: "٧ سنوات", documents: ["رخصة مهنية"] }
   ],
   reviews: [
     { id: "REV-001", client: "شركة مدار للتقنية", lawyer: "د. نورة العتيبي", rating: 5, text: "تواصل واضح ومتابعة منظمة من بداية الطلب حتى تسليم الملاحظات.", date: "٢٠ سبتمبر ٢٠٢٦", status: "published" },
@@ -103,6 +103,40 @@ window.MOWAKAL_DATA = {
   ]
 };
 
+(function normalizeMockData() {
+  const data = window.MOWAKAL_DATA;
+  const serviceCategories = {
+    consultation: { label: "الاستشارات", type: "استشارة", icon: "◌" },
+    contract: { label: "العقود", type: "صياغة عقود", icon: "▤" },
+    document_review: { label: "مراجعة المستندات", type: "مراجعة مستندات", icon: "□" },
+    business_setup: { label: "تأسيس الشركات", type: "تأسيس أعمال", icon: "▥" },
+    litigation: { label: "التقاضي", type: "تمثيل قانوني", icon: "⚖" }
+  };
+
+  data.services = data.services.map((service) => {
+    const categoryKey = service.categoryKey || service.category;
+    const defaults = serviceCategories[categoryKey];
+    return {
+      ...service,
+      ...(defaults ? { categoryKey, category: defaults.label } : {}),
+      type: service.type || defaults?.type || "خدمة قانونية",
+      icon: service.icon || defaults?.icon || "⚖",
+      active: service.active !== false
+    };
+  });
+
+  const normalizeLawyerId = (id) => {
+    const legacyId = typeof id === "string" && id.match(/^LAW-(\d+)$/i);
+    return legacyId ? String(Number(legacyId[1])) : id;
+  };
+  data.lawyers.forEach((lawyer) => { lawyer.id = normalizeLawyerId(lawyer.id); });
+  ["requests", "consultations", "cases", "appointments", "payments", "messages", "verifications"].forEach((collection) => {
+    data[collection].forEach((entry) => {
+      if (entry.lawyerId != null) entry.lawyerId = normalizeLawyerId(entry.lawyerId);
+    });
+  });
+})();
+
 (function () {
   const data = window.MOWAKAL_DATA;
   const storageKey = "mowakal.lawyer-profiles.v1";
@@ -119,7 +153,8 @@ window.MOWAKAL_DATA = {
 
   const savedProfiles = readProfiles();
   data.lawyers.forEach((lawyer) => {
-    const saved = savedProfiles[lawyer.id];
+    const legacyId = "LAW-" + String(lawyer.id).padStart(3, "0");
+    const saved = savedProfiles[lawyer.id] || savedProfiles[legacyId];
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
     editableFields.forEach((field) => {
       if (Object.prototype.hasOwnProperty.call(saved, field)) lawyer[field] = field === "services" && Array.isArray(saved[field]) ? saved[field].slice() : saved[field];

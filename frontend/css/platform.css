@@ -75,6 +75,11 @@
 .consultation-card { padding: 18px; }
 .consultation-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .consultation-card__meta { display: grid; gap: 6px; margin: 16px 0; padding-top: 14px; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: .82rem; }
+.consultation-card__actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.consultation-schedule { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); align-items: end; gap: 10px; flex: 1 1 100%; padding-top: 12px; border-top: 1px solid var(--border); }
+.consultation-schedule label { display: grid; gap: 5px; color: var(--text-secondary); font-size: .82rem; }
+.consultation-schedule input { min-width: 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text-primary); font: inherit; }
+.consultation-schedule button { justify-self: start; }
 .case-card .button { margin-top: 15px; }
 .stack-actions { display: grid; gap: 10px; }
 .message-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 600px; overflow: hidden; }

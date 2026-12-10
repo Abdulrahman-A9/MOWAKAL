@@ -139,6 +139,17 @@
     }));
   }
 
+  function initFooter() {
+    const footer = document.querySelector(".public-footer");
+    if (!footer) return;
+    const home = prefix() + "index.html";
+    footer.innerHTML = `<div class="container public-footer__content">
+      <div class="public-footer__brand"><a class="brand" href="${home}"><span class="brand__mark" aria-hidden="true">م</span><span class="brand__copy"><strong>MOWAKAL</strong><small>منصة الخدمات القانونية</small></span></a><p>مساحة أوضح للوصول إلى الخدمات القانونية والتواصل مع المحامين.</p><small class="public-footer__note">المعلومات العامة لا تُعد استشارة قانونية. تجنّب مشاركة تفاصيل حساسة خارج القنوات المعتمدة.</small></div>
+      <nav class="public-footer__links" aria-label="روابط المنصة"><h2>تصفّح المنصة</h2><a href="${home}">الرئيسية</a><a href="${prefix()}client/lawyers.html">دليل المحامين</a><a href="${prefix()}service-request.html">طلب خدمة قانونية</a></nav>
+      <nav class="public-footer__links" aria-label="معلومات"><h2>معلومات</h2><a href="${home}#how-it-works">كيف تعمل المنصة</a><a href="${home}#services">الخدمات القانونية</a></nav>
+    </div><div class="container public-footer__bottom"><span>© <span data-year></span> MOWAKAL · جميع الحقوق محفوظة</span><a href="${home}">العودة إلى الأعلى ↑</a></div>`;
+  }
+
   function initNavigation() {
     const host = document.getElementById("dashboardSidebar");
     if (!host) return;
@@ -159,5 +170,5 @@
     backdrop?.addEventListener("click", () => setOpen(false));
   }
 
-  window.MOWAKAL_NAV = { initNavigation, initPublicHeader, updatePublicHeader, updateDashboardUser, sidebarMarkup, publicHeaderMarkup };
+  window.MOWAKAL_NAV = { initNavigation, initPublicHeader, initFooter, updatePublicHeader, updateDashboardUser, sidebarMarkup, publicHeaderMarkup };
 })();

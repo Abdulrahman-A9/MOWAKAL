@@ -482,6 +482,134 @@
       }, true);
     }
   }
+  function consultations() {
+    const role = document.body.dataset.role;
+    const isClient = role === "client";
+    const title = isClient ? "استشاراتي" : "الاستشارات";
+    const subtitle = isClient ? "تابع طلبات الاستشارة والمواعيد المرتبطة بها." : "تابع طلبات الاستشارة المسندة إليك ومواعيدها.";
+    const isConsultation = (item) => item.serviceId === "SERV-001" || /استشار/.test(serviceName(item.serviceId));
+    const records = live()
+      ? d.requests.filter(isConsultation).map((item) => ({ request: item, appointment: d.appointments.find((entry) => entry.requestId === item.id) }))
+      : d.consultations.map((item) => ({ legacy: item, request: d.requests.find((entry) => entry.id === item.requestId), appointment: d.appointments.find((entry) => entry.requestId === item.requestId) }));
+    wrap(title, subtitle, '<section class="card card--padded">' + tabs([["all", "الكل"], ["pending", "بانتظار الموعد"], ["scheduled", "مجدولة"], ["completed", "مكتملة"]]) + '<div class="consultation-grid" data-consultation-grid></div></section>');
+    const target = document.querySelector("[data-consultation-grid]");
+    const buttons = document.querySelectorAll("[data-filter]");
+    let selected = "all";
+    const state = (record) => record.request?.status === "completed" || record.legacy?.status === "completed" ? "completed" : record.appointment || record.legacy?.status === "scheduled" ? "scheduled" : "pending";
+    const draw = () => {
+      const list = records.filter((record) => selected === "all" || state(record) === selected);
+      target.innerHTML = list.length ? list.map((record) => {
+        const item = record.request || record.legacy;
+        const requestId = record.request?.id || record.legacy?.requestId;
+        const appointment = record.appointment;
+        const counterpart = isClient ? lawyerName(item.lawyerId) : clientName(item.clientId);
+        const when = appointment ? [appointment.date, appointment.time].filter(Boolean).join(" · ") : record.legacy ? [record.legacy.date, record.legacy.time].filter(Boolean).join(" · ") : "لم يُحدد موعد بعد";
+        const details = requestId ? button("تفاصيل الطلب", pageLink(role === "lawyer" ? "lawyer" : "client", "request-details.html", requestId), "button button--outline button--small") : "";
+        const canSchedule = isClient && live() && item.lawyerId && !appointment && !["completed", "rejected"].includes(item.status);
+        const schedule = canSchedule ? '<form class="consultation-schedule" data-appointment-form data-request-id="' + e(requestId) + '"><label>موعد مقترح<input type="datetime-local" name="appointmentDate" required></label><label>ملاحظة (اختياري)<input name="notes" maxlength="1000" placeholder="اكتب ملاحظة للمحامي"></label><button class="button button--primary button--small" type="submit">اقتراح موعد</button></form>' : "";
+        return '<article class="card consultation-card"><div class="consultation-card__top">' + person(counterpart, item.title || item.subject || "استشارة قانونية", isClient ? lawyer(item.lawyerId)?.initials : client(item.clientId)?.initials) + ui.statusBadge(state(record)) + '</div><div class="consultation-card__meta"><span>' + e(requestId || item.id) + '</span><span>' + e(when) + '</span><span>' + e(serviceName(item.serviceId || "SERV-001")) + '</span></div><div class="consultation-card__actions">' + details + schedule + '</div></article>';
+      }).join("") : empty(isClient ? "لا توجد طلبات استشارة بعد" : "لا توجد استشارات مسندة إليك", isClient ? "ستظهر هنا طلبات الاستشارة التي أرسلتها من المنصة." : "ستظهر هنا طلبات الاستشارة المسندة إلى حسابك.");
+    };
+    buttons.forEach((item) => item.addEventListener("click", () => { buttons.forEach((buttonEl) => buttonEl.classList.remove("is-active")); item.classList.add("is-active"); selected = item.dataset.filter; draw(); }));
+    target.addEventListener("submit", async (event) => {
+      const form = event.target.closest("[data-appointment-form]");
+      if (!form) return;
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        const dateValue = form.elements.appointmentDate.value;
+        await api().request("/api/appointments", { method: "POST", authenticated: true, body: { requestId: form.dataset.requestId, appointmentDate: new Date(dateValue).toISOString(), notes: form.elements.notes.value.trim() } });
+        ui.showToast("تم إرسال اقتراح الموعد.", "success");
+        window.location.reload();
+      } catch (error) { ui.showToast(error.message, "danger"); submit.disabled = false; }
+    });
+    target.querySelectorAll('[data-appointment-form] input[type="datetime-local"]').forEach((input) => {
+      const minimum = new Date(Date.now() + 30 * 60 * 1000);
+      input.min = new Date(minimum.getTime() - minimum.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    });
+    draw();
+  }
+
+  function casesPage(role) {
+    const area = role === "lawyer" ? "lawyer" : "client";
+    wrap("ملفات العمل", "تُعرض هنا طلبات الخدمات المرتبطة بحسابك؛ ولا تمثل سجلًا قضائيًا رسميًا.", '<section class="card card--padded">' + tabs([["all", "الكل"], ["active", "قيد المتابعة"], ["completed", "مكتملة"]]) + '<div class="case-grid" data-case-grid></div></section>');
+    const target = document.querySelector("[data-case-grid]");
+    const buttons = document.querySelectorAll("[data-filter]");
+    let selected = "all";
+    const draw = () => {
+      const list = d.requests.filter((item) => item.status !== "rejected" && (selected === "all" || (selected === "completed") === (item.status === "completed")));
+      target.innerHTML = list.length ? list.map((item) => '<article class="card case-card"><div class="case-card__header"><div><h3>' + e(item.title) + '</h3><p>' + e(item.id) + ' · ' + e(serviceName(item.serviceId)) + '</p></div>' + ui.statusBadge(item.status) + '</div><div class="case-card__meta"><span>' + e(role === "lawyer" ? clientName(item.clientId) : lawyerName(item.lawyerId)) + '</span><span>' + e(item.createdAt || "") + '</span></div>' + button("عرض تفاصيل الطلب", pageLink(area, "case-details.html", item.id), "button button--outline button--small") + '</article>').join("") : empty("لا توجد ملفات مرتبطة", "ستظهر طلبات الخدمات هنا بعد إنشائها أو إسنادها إلى حسابك.");
+    };
+    buttons.forEach((item) => item.addEventListener("click", () => { buttons.forEach((buttonEl) => buttonEl.classList.remove("is-active")); item.classList.add("is-active"); selected = item.dataset.filter; draw(); }));
+    draw();
+  }
+
+  function caseDetails(role) {
+    const item = request(qp("id", ""));
+    const area = role === "lawyer" ? "lawyer" : "client";
+    if (!item) { wrap("الملف غير متاح", "تعذر العثور على طلب الخدمة المرتبط بهذا الملف.", '<section class="card card--padded">' + empty("لم يتم العثور على طلب مرتبط", "ارجع إلى قائمة ملفات العمل واختر طلبًا متاحًا لحسابك.") + button("العودة إلى ملفات العمل", href(area + "/cases.html"), "button button--outline") + '</section>'); return; }
+    wrap("تفاصيل ملف العمل", item.title, "ملخص بيانات طلب الخدمة وحالته الحالية.", button("فتح تفاصيل الطلب", pageLink(area, "request-details.html", item.id), "button button--primary"));
+    root().insertAdjacentHTML("beforeend", '<section class="card card--padded">' + info([["رقم الطلب", item.id], ["الخدمة", serviceName(item.serviceId)], ["الحالة", ui.statusBadge(item.status), true], ["المدينة", item.city || "—"], ["تاريخ الإنشاء", item.createdAt || "—"]]) + '<p class="field-help">هذه الصفحة تلخص طلب الخدمة فقط، ولا تعرض رقم قضية أو بيانات من نظام المحاكم.</p></section>');
+  }
+
+  function appointmentsPage() {
+    const entries = d.appointments || [];
+    wrap("المواعيد", "المواعيد المحفوظة والمرتبطة بطلبات الخدمة.", '<section class="card card--padded">' + header("قائمة المواعيد", "تُحمّل المواعيد من حسابك والطلبات المسندة إليك.") + (entries.length ? entries.map((item) => '<a class="appointment-item" href="' + pageLink("client", "request-details.html", item.requestId) + '"><span class="appointment-item__date">' + e(item.date || "") + '<strong>' + e(item.time || "") + '</strong></span><div><strong>' + e(item.title) + '</strong><span>' + e(lawyerName(item.lawyerId)) + '</span></div>' + ui.statusBadge(item.status) + '</a>').join("") : empty("لا توجد مواعيد مجدولة", "ستظهر هنا المواعيد التي تم حفظها على طلباتك.") + button("عرض استشاراتي", href("client/consultations.html"), "button button--outline")) + '</section>');
+  }
+
+  function listPage(type) {
+    const data = type === "documents" ? d.documents : type === "payments" ? d.payments : d.clients;
+    const title = type === "documents" ? "المستندات" : type === "payments" ? "المدفوعات" : "العملاء";
+    if (!data.length) {
+      const message = type === "documents" ? "التخزين الآمن للمستندات غير متصل بالمنصة بعد؛ لذلك لا نقبل أو نعرض ملفات حساسة هنا." : type === "payments" ? "لم يُربط مزود دفع أو سجل فواتير بهذا الحساب بعد؛ لن نعرض مبالغ أو فواتير غير مسجلة." : "سيظهر العملاء المرتبطون بالطلبات المسندة إليك هنا.";
+      const action = type === "documents" ? button("العودة إلى الطلبات", href(document.body.dataset.role === "lawyer" ? "lawyer/requests.html" : "client/requests.html"), "button button--outline") : "";
+      wrap(title, "السجلات المتاحة ضمن حسابك.", '<section class="card card--padded">' + empty(type === "documents" ? "لا توجد مستندات محفوظة" : type === "payments" ? "لا توجد سجلات مالية" : "لا يوجد عملاء مرتبطون بعد", message) + action + '</section>');
+      return;
+    }
+    const labels = type === "documents" ? ["المستند", "الارتباط", "النوع", "الرفع", "الحالة"] : type === "payments" ? ["الفاتورة", "العميل", "المحامي", "المبلغ", "الحالة", "الاستحقاق"] : ["العميل", "المدينة", "الطلبات", "القضايا", "الحالة"];
+    const rows = type === "documents" ? data.map((item) => '<tr><td>' + person(item.name, item.id, "□") + '</td><td>' + e(item.requestId || item.caseId || "الملف الشخصي") + '</td><td>' + e(item.type) + '</td><td>' + e(item.uploadedAt) + '</td><td>' + e(item.status) + '</td></tr>').join("") : type === "payments" ? data.map((item) => '<tr><td>' + e(item.invoice) + '</td><td>' + e(clientName(item.clientId)) + '</td><td>' + e(lawyerName(item.lawyerId)) + '</td><td>' + e(item.amount) + '</td><td>' + ui.statusBadge(item.status) + '</td><td>' + e(item.dueDate) + '</td></tr>').join("") : data.map((item) => '<tr><td>' + person(item.name, item.email, item.initials) + '</td><td>' + e(item.city) + '</td><td>' + item.requests + '</td><td>' + item.cases + '</td><td>' + e(item.status === "active" ? "نشط" : "موقوف") + '</td></tr>').join("");
+    wrap(title, "عرض السجلات المرتبطة بمساحة العمل الحالية.", '<section class="card card--padded">' + toolbar() + '<div class="data-table-wrap"><table class="data-table"><thead><tr>' + labels.map((item) => '<th>' + item + '</th>').join("") + '</tr></thead><tbody>' + rows + '</tbody></table></div></section>');
+  }
+
+  function calendar() {
+    let shown = new Date();
+    let selectedDay = "";
+    const appointments = d.appointments || [];
+    const render = () => {
+      const year = shown.getFullYear();
+      const month = shown.getMonth();
+      const start = new Date(year, month, 1);
+      const days = new Date(year, month + 1, 0).getDate();
+      const offset = start.getDay();
+      const key = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      const monthLabel = new Intl.DateTimeFormat(document.documentElement.lang === "en" ? "en" : "ar-SA", { month: "long", year: "numeric" }).format(start);
+      const weekdays = Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(document.documentElement.lang === "en" ? "en" : "ar-SA", { weekday: "short" }).format(new Date(2026, 0, 4 + index)));
+      const cells = Array.from({ length: offset }, () => '<span class="calendar-day is-empty" aria-hidden="true"></span>');
+      for (let day = 1; day <= days; day++) {
+        const dateKey = key(new Date(year, month, day));
+        const events = appointments.filter((item) => item.date?.slice(0, 10) === dateKey);
+        cells.push('<button class="calendar-day ' + (selectedDay === dateKey ? "is-selected" : "") + (dateKey === key(new Date()) ? " is-current" : "") + '" type="button" data-day="' + dateKey + '" aria-label="' + e(dateKey) + '"><span class="calendar-day__number">' + day + '</span>' + (events.length ? '<span class="calendar-day__event">' + events.length + ' ' + (document.documentElement.lang === "en" ? "appointment(s)" : "مواعيد") + '</span>' : "") + '</button>');
+      }
+      const visible = selectedDay ? appointments.filter((item) => item.date?.slice(0, 10) === selectedDay) : appointments.filter((item) => item.date?.slice(0, 7) === year + "-" + String(month + 1).padStart(2, "0"));
+      const eventList = visible.length ? visible.map((item) => '<a class="mini-list__item" href="' + pageLink("lawyer", "request-details.html", item.requestId) + '"><span>◷</span><div><strong>' + e(item.title) + '</strong><small>' + e(item.date || "") + ' · ' + e(item.time || "") + '</small></div>' + ui.statusBadge(item.status) + '</a>').join("") : empty("لا توجد مواعيد في هذا التاريخ", "تُعرض هنا المواعيد المسجلة على الطلبات المرتبطة بحسابك.");
+      wrap("المواعيد والتقويم", "تقويم يعرض المواعيد المسجلة على طلباتك.", '<section class="calendar-layout"><div class="card card--padded"><div class="calendar-header"><button class="button button--outline button--small" type="button" data-month="previous" aria-label="الشهر السابق">‹</button><h2>' + e(monthLabel) + '</h2><button class="button button--outline button--small" type="button" data-month="next" aria-label="الشهر التالي">›</button></div><div class="calendar-grid">' + weekdays.map((day) => '<span class="calendar-grid__weekday">' + e(day) + '</span>').join("") + '</div><div class="calendar-grid">' + cells.join("") + '</div></div><aside class="card card--padded">' + header(selectedDay || "مواعيد الشهر", "المواعيد المحفوظة على طلباتك.") + eventList + '</aside></section>');
+    };
+    render();
+    root().addEventListener("click", (event) => {
+      const monthControl = event.target.closest("[data-month]");
+      if (monthControl) { shown = new Date(shown.getFullYear(), shown.getMonth() + (monthControl.dataset.month === "next" ? 1 : -1), 1); selectedDay = ""; render(); return; }
+      const day = event.target.closest("[data-day]");
+      if (day) { selectedDay = day.dataset.day; render(); }
+    });
+  }
+
+  function billing() {
+    const entries = d.payments || [];
+    wrap("الأتعاب والفواتير", "السجلات المالية المرتبطة بالطلبات.", '<section class="card card--padded">' + (entries.length ? '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>الفاتورة</th><th>العميل</th><th>الطلب</th><th>المبلغ</th><th>الحالة</th><th>الاستحقاق</th></tr></thead><tbody>' + entries.map((item) => '<tr><td>' + e(item.invoice) + '</td><td>' + e(clientName(item.clientId)) + '</td><td>' + e(item.requestId) + '</td><td>' + e(item.amount) + '</td><td>' + ui.statusBadge(item.status) + '</td><td>' + e(item.dueDate) + '</td></tr>').join("") + '</tbody></table></div>' : empty("لا توجد فواتير مسجلة", "لم يُربط مزود دفع أو سجل فواتير بالمنصة بعد؛ لا توجد مبالغ فعلية لعرضها.")) + '</section>');
+  }
+
   const initPlatform = () => {
     if (live() && document.body.dataset.appPage === "lawyer-client-details") {
       const item = client(qp("id", ""));
@@ -500,7 +628,8 @@
       return;
     }
     if (live() && document.body.dataset.appPage === "admin-settings") { wrap("الإعدادات", "تدار إعدادات الاتصال والصلاحيات من بيئة الخادم.", '<section class="card card--padded">' + empty("لا توجد إعدادات قابلة للتعديل هنا", "لا يُعرض نموذج حفظ صوري في الوضع المتصل.") + '</section>'); return; }
-    if (live() && new Set(["client-consultations", "client-cases", "client-case-details", "client-documents", "client-payments", "client-reviews", "lawyer-consultations", "lawyer-cases", "lawyer-case-details", "lawyer-documents", "lawyer-calendar", "lawyer-billing", "lawyer-reviews"]).has(document.body.dataset.appPage)) { wrap("الخدمة قيد التفعيل", "لا توجد بيانات أو إجراءات فعلية لهذه الصفحة بعد.", '<section class="card card--padded">' + empty("الخدمة غير متاحة حاليًا", "لن نعرض بيانات تجريبية ضمن حسابك.") + '</section>'); return; }
+    if (live() && document.body.dataset.appPage === "client-appointments") { appointmentsPage(); return; }
+    if (live() && new Set(["client-reviews", "lawyer-reviews"]).has(document.body.dataset.appPage)) { wrap("التقييمات", "تظهر التقييمات بعد إضافة سجل تقييمات متصل بالمنصة.", '<section class="card card--padded">' + empty("لا توجد تقييمات محفوظة", "لم تُفعّل واجهة تخزين التقييمات بعد.") + '</section>'); return; }
     if (document.body.dataset.role === "admin" && !adminReadablePages.has(document.body.dataset.appPage)) {
       restrictedAdminPage();
       return;

@@ -603,13 +603,18 @@
   border-radius: var(--radius-sm);
   background: var(--surface-muted);
   color: var(--text-secondary);
-  text-align: right;
+  text-align: start;
 }
 
 .calendar-day.is-current {
   border-color: var(--gold-500);
   background: var(--gold-100);
   color: var(--navy-900);
+}
+
+.calendar-day.is-selected {
+  outline: 2px solid var(--navy-500);
+  outline-offset: 1px;
 }
 
 .calendar-day.is-empty {

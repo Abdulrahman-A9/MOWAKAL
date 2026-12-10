@@ -1186,7 +1186,9 @@
     "اتفاقية التوريد": "Supply agreement",
     "عقد بيع العقار": "Real estate sale contract",
     "مرحبًا, راجعت النسخة الأخيرة من الاتفاقية وسأرسل الملاحظات خلال اليوم.": "Hello, I reviewed the latest version of the agreement and will send my comments today.",
+    "مرحبًا، راجعت النسخة الأخيرة من الاتفاقية وسأرسل الملاحظات خلال اليوم.": "Hello, I reviewed the latest version of the agreement and will send my comments today.",
     "شكرًا, أحتاج التركيز على بند الجزاءات ومدة التوريد.": "Thank you. Please focus on the penalties clause and the delivery period.",
+    "شكرًا، أحتاج التركيز على بند الجزاءات ومدة التوريد.": "Thank you. Please focus on the penalties clause and the delivery period.",
     "بيانات تشغيلية قابلة للربط لاحقًا بالباكند.": "Operational data ready to connect to the backend.",
     "النص": "Text",
     "تواصل واضح ومتابعة منظمة من بداية الطلب حتى تسليم الملاحظات.": "Clear communication and organized follow-up from the request to delivery of comments.",
@@ -1212,6 +1214,8 @@
   const relativeUnit = (unit) => ({ "دقيقة": "minute", "دقائق": "minutes", "ساعة": "hour", "ساعات": "hours", "يوم": "day", "أيام": "days", "أسبوع": "week", "أسابيع": "weeks" })[unit] || unit;
 
   const dynamicTranslations = [
+    [/^([0-9٠-٩]{1,2}:[0-9٠-٩]{2})\s*ص$/, (_, time) => westernDigits(time) + " AM"],
+    [/^([0-9٠-٩]{1,2}:[0-9٠-٩]{2})\s*م$/, (_, time) => westernDigits(time) + " PM"],
     [/^\u0645\u0646\u0630\s*([0-9\u0660-\u0669]+)\s*(\u062f\u0642\u064a\u0642\u0629|\u062f\u0642\u0627\u0626\u0642|\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u0627\u062a|\u064a\u0648\u0645|\u0623\u064a\u0627\u0645|\u0623\u0633\u0628\u0648\u0639|\u0623\u0633\u0627\u0628\u064a\u0639)$/, (_, count, unit) => westernDigits(count) + " " + relativeUnit(unit) + " ago"],
     [/^⌁\s*(.+)$/, (_, city) => cityNames[city] ? `⌁ ${cityNames[city]}` : null],
     [/^(.+?)\s*·\s*([^·]+)$/, (_, area, city) => cityNames[city.trim()] ? `${phrases[area.trim()] || area.trim()} · ${cityNames[city.trim()]}` : null],

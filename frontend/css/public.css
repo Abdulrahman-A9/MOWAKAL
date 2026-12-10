@@ -76,6 +76,16 @@
   color: var(--navy-900);
 }
 
+.public-services-heading { max-width: 790px; margin: 12px 0 28px; }
+.public-services-heading h1 { margin: 10px 0; color: var(--navy-900); font-size: clamp(2rem, 4vw, 3.25rem); }
+.public-services-heading p { max-width: 700px; color: var(--text-secondary); font-size: 1.08rem; }
+.public-service-directory { margin-top: 24px; }
+.public-service-controls { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(190px, 280px); gap: 14px; margin-bottom: 18px; }
+.public-service-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 20px; color: var(--text-secondary); }
+.public-service-summary strong { color: var(--navy-900); }
+.public-service-empty { grid-column: 1 / -1; }
+@media (max-width: 680px) { .public-service-controls { grid-template-columns: 1fr; } .public-service-summary { align-items: flex-start; flex-direction: column; gap: 4px; } }
+
 .public-header__actions {
   display: flex;
   align-items: center;

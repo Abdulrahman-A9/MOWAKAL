@@ -331,9 +331,10 @@
         addLogout();
       }
       window.MOWAKAL_PLATFORM.init();
+      window.MOWAKAL_I18N?.setLanguage(window.MOWAKAL_I18N.language);
       return;
     }
-    if (api.enabled && ["home", "lawyers", "lawyer-profile", "service-request"].includes(page)) {
+    if (api.enabled && ["home", "lawyers", "lawyer-profile", "service-request", "services"].includes(page)) {
       await publicData();
       if (["service-request", "lawyer-profile"].includes(page) && api.hasToken) {
         const result = await api.request("/api/me", { authenticated: true });
@@ -341,11 +342,13 @@
       }
     }
     if (page === "home") initHome();
+    if (page === "services") window.MOWAKAL_PUBLIC_SERVICES.init();
     if (page === "service-request") window.MOWAKAL_PUBLIC_REQUEST.init();
     if (page === "login") initLogin();
     if (page === "register") initRegister();
     if (page === "lawyers") window.MOWAKAL_LAWYERS.initDirectory();
     if (page === "lawyer-profile") window.MOWAKAL_LAWYERS.initProfile();
+    window.MOWAKAL_I18N?.setLanguage(window.MOWAKAL_I18N.language);
   }
 
   document.addEventListener("DOMContentLoaded", () => {

@@ -4,7 +4,8 @@
   const scriptUrl = document.currentScript?.src || new URL("js/cities.js", location.href).href;
   const dataUrl = new URL("../data/saudi-cities.json", scriptUrl).href;
   const SELECTOR = 'select[name="city"], select#lawyer-city, select[data-city-filter]';
-  const POPULAR = ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الطائف", "أبها", "تبوك", "بريدة"];
+  const POPULAR = ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "الطائف", "أبها", "تبوك", "حائل", "بريدة"];
+  const englishAliases = new Map([["حائل", "Hail"]]);
   let records = null;
   let namesByValue = new Map();
   let loading = null;
@@ -12,7 +13,8 @@
 
   const language = () => window.MOWAKAL_I18N?.language || "ar";
   const normalize = (value) => String(value || "").normalize("NFD").replace(/[\u064B-\u065F\u0670\u0640]/g, "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
-  const displayName = (city) => language() === "en" ? city.name_en || city.name_ar : city.name_ar;
+  const englishName = (city) => englishAliases.get(city.name_ar) || city.name_en || city.name_ar;
+  const displayName = (city) => language() === "en" ? englishName(city) : city.name_ar;
   const uiText = (ar, en) => language() === "en" ? en : ar;
 
   async function load() {
@@ -33,7 +35,7 @@
         });
         records.sort((a, b) => normalize(a.name_ar).localeCompare(normalize(b.name_ar), "ar"));
         namesByValue = new Map();
-        records.forEach((city) => { namesByValue.set(normalize(city.name_ar), city.name_ar); if (city.name_en) namesByValue.set(normalize(city.name_en), city.name_ar); });
+        records.forEach((city) => { namesByValue.set(normalize(city.name_ar), city.name_ar); if (city.name_en) namesByValue.set(normalize(city.name_en), city.name_ar); namesByValue.set(normalize(englishName(city)), city.name_ar); });
         document.querySelectorAll("[data-city-picker]").forEach(syncDisplay);
         return records;
       })
@@ -86,7 +88,7 @@
     const norm = normalize(query);
     const matches = !records ? [] : norm.length < 1
       ? POPULAR.map((name) => records.find((city) => city.name_ar === name)).filter(Boolean)
-      : records.filter((city) => normalize(city.name_ar).includes(norm) || normalize(city.name_en).includes(norm)).slice(0, 12);
+      : records.filter((city) => normalize(city.name_ar).includes(norm) || normalize(city.name_en).includes(norm) || normalize(englishName(city)).includes(norm)).slice(0, 12);
     list.replaceChildren();
     if (!matches.length) {
       const empty = document.createElement("div");

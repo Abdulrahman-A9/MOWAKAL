@@ -215,7 +215,7 @@
     widget.dataset.mohammedAssistant = "";
     widget.dataset.noAutoTranslate = "";
     widget.innerHTML = '<button class="mohammed-assistant__launcher" type="button" data-launcher aria-haspopup="dialog" aria-expanded="false"><span class="mohammed-assistant__spark" aria-hidden="true">✦</span><span data-launcher-label></span></button>' +
-      '<section class="mohammed-assistant__panel" data-panel role="dialog" aria-modal="false" aria-labelledby="mohammed-assistant-title" hidden><header class="mohammed-assistant__header"><span class="mohammed-assistant__mark" aria-hidden="true">✦</span><span class="mohammed-assistant__identity"><strong id="mohammed-assistant-title" data-title></strong><small data-subtitle></small></span><span class="mohammed-assistant__controls"><button class="mohammed-assistant__control" type="button" data-minimize></button><button class="mohammed-assistant__control" type="button" data-close></button></span></header><div class="mohammed-assistant__body"><p class="mohammed-assistant__privacy" data-privacy></p><div class="mohammed-assistant__messages" data-messages role="log" aria-live="polite" aria-relevant="additions text"></div><div class="mohammed-assistant__suggestions" data-suggestions></div><form class="mohammed-assistant__form" data-form><textarea class="mohammed-assistant__input" data-input rows="1" maxlength="400"></textarea><button class="mohammed-assistant__send" type="submit" data-send></button></form></div></section>';
+      '<section class="mohammed-assistant__panel" data-panel role="dialog" aria-modal="false" aria-labelledby="mohammed-assistant-title" hidden><header class="mohammed-assistant__header"><span class="mohammed-assistant__mark" aria-hidden="true">✦</span><span class="mohammed-assistant__identity"><strong id="mohammed-assistant-title" data-title></strong><small data-subtitle></small></span><span class="mohammed-assistant__controls"><button class="mohammed-assistant__control" type="button" data-minimize></button><button class="mohammed-assistant__control" type="button" data-close></button></span></header><div class="mohammed-assistant__body"><div class="mohammed-assistant__messages" data-messages role="log" aria-live="polite" aria-relevant="additions text"></div><div class="mohammed-assistant__suggestions" data-suggestions></div><form class="mohammed-assistant__form" data-form><textarea class="mohammed-assistant__input" data-input rows="1" maxlength="400"></textarea><button class="mohammed-assistant__send" type="submit" data-send></button></form></div></section>';
     document.body.appendChild(widget);
 
     const launcher = widget.querySelector("[data-launcher]");
@@ -231,14 +231,12 @@
     const locale = () => window.MOWAKAL_I18N?.language === "en" ? "en" : "ar";
     const copy = {
       ar: {
-        launcher: "مساعدة محمد", title: "محمد", subtitle: "مساعد MOWAKAL", greeting: "أهلًا، أنا محمد. كيف أقدر أساعدك اليوم؟",
-        privacy: "تبقى رسالتك في هذا المتصفح ولا تُرسل إلى خدمة ذكاء اصطناعي خارجية. تجنّب مشاركة تفاصيل القضية أو المستندات.",
+        launcher: "مساعدك محمد", title: "محمد", subtitle: "مساعد MOWAKAL", greeting: "أهلًا، أنا محمد. كيف أقدر أساعدك اليوم؟",
         placeholder: "اكتب سؤالك هنا...", send: "إرسال", close: "إغلاق المساعد", minimize: "تصغير المساعد", expand: "توسيع المساعد",
         lawyerLink: "استعراض المحامين", servicesLink: "الخدمات القانونية", requestLink: "طلباتي", profileLink: "الملف المهني", appointmentsLink: "المواعيد"
       },
       en: {
         launcher: "Ask Mohammed", title: "Mohammed", subtitle: "MOWAKAL assistant", greeting: "Hi, I’m Mohammed. How can I help you today?",
-        privacy: "Your question stays in this browser and is not sent to an external AI service. Avoid sharing case details or documents.",
         placeholder: "Ask a question...", send: "Send", close: "Close assistant", minimize: "Minimize assistant", expand: "Expand assistant",
         lawyerLink: "Browse lawyers", servicesLink: "Legal services", requestLink: "My requests", profileLink: "Professional profile", appointmentsLink: "Appointments"
       }
@@ -309,7 +307,6 @@
       launcher.querySelector("[data-launcher-label]").textContent = strings.launcher;
       widget.querySelector("[data-title]").textContent = strings.title;
       widget.querySelector("[data-subtitle]").textContent = strings.subtitle;
-      widget.querySelector("[data-privacy]").textContent = strings.privacy;
       widget.querySelector("[data-send]").textContent = strings.send;
       input.placeholder = strings.placeholder;
       launcher.setAttribute("aria-label", strings.launcher);

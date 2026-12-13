@@ -352,6 +352,18 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const assistantRole = ["client", "lawyer"].includes(document.body.dataset.role);
+    const assistantPage = ["home", "lawyers", "lawyer-profile", "services", "service-request"].includes(document.body.dataset.page);
+    if (assistantRole || assistantPage) {
+      const mainScript = [...document.scripts].find((script) => script.src && new URL(script.src).pathname.endsWith("/js/main.js"));
+      if (mainScript && !document.querySelector("[data-mohammed-assistant-script]")) {
+        const assistantScript = document.createElement("script");
+        assistantScript.src = new URL("mohammed-assistant.js", mainScript.src).href;
+        assistantScript.dataset.mohammedAssistantScript = "";
+        assistantScript.onload = () => window.MOWAKAL_ASSISTANT?.init();
+        document.head.appendChild(assistantScript);
+      }
+    }
     window.MOWAKAL_NAV.initNavigation();
     window.MOWAKAL_NAV.initPublicHeader();
     window.MOWAKAL_NAV.initFooter();

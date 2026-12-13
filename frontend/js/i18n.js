@@ -617,6 +617,128 @@
     "محامون متاحون": "Available lawyers"
   };
 
+  Object.assign(phrases, {
+    "م": "M",
+    "ر": "SAR",
+    "سل": "SA",
+    "نع": "NA",
+    "اس": "AS",
+    "سح": "SH",
+    "خق": "KQ",
+    "رغ": "RG",
+    "يم": "YM",
+    "مت": "MT",
+    "أا": "OA",
+    "عش": "AS",
+    "د.": "Dr.",
+    "القائمة الجانبية": "Sidebar",
+    "شركة مدار للتقنية": "Madar Technology Co.",
+    "فتح الملف الشخصي": "Open profile",
+    "تعذر العثور على طلب الخدمة المرتبط بهذا الملف.": "We couldn’t find the service request linked to this file.",
+    "لم يتم العثور على طلب مرتبط": "No linked request was found",
+    "ارجع إلى قائمة ملفات العمل واختر طلبًا متاحًا لحسابك.": "Return to your work files and choose a request available to your account.",
+    "العودة إلى ملفات العمل": "Back to work files",
+    "بانتظار المراجعة": "Awaiting review",
+    "الرأي القانوني النهائي": "Final legal opinion",
+    "متاح للعميل": "Available to client",
+    "الهوية الوطنية": "National ID",
+    "صورة": "Image",
+    "بيانات وصفية فقط": "Metadata only",
+    "“تعامل واضح واحترافي، ساعدني على فهم الخيارات النظامية واتخاذ القرار المناسب.”": "“The service was clear and professional. It helped me understand my options and make an informed decision.”",
+    "“الاستشارة كانت منظمة ومباشرة، مع متابعة ممتازة بعد اللقاء.”": "“The consultation was well organized and focused, with excellent follow-up.”",
+    "العودة إلى الصفحة الرئيسية": "Back to home",
+    "التنقل الرئيسي": "Main navigation",
+    "MOWAKAL · جميع الحقوق محفوظة": "MOWAKAL · All rights reserved",
+    "مثال: عقود تجارية أو نورة": "Example: Commercial contracts or Noura",
+    "روابط المنصة": "Platform links",
+    "اكتب رسالتك هنا...": "Write your message here...",
+    "1. الخدمة": "1. Service",
+    "2. التفاصيل": "2. Details",
+    "3. المستندات": "3. Documents",
+    "4. التفضيلات": "4. Preferences",
+    "5. المراجعة": "5. Review",
+    "450 ريال": "SAR 450",
+    "350 ريال": "SAR 350",
+    "600 ريال": "SAR 600",
+    "250 ريال": "SAR 250",
+    "مدفوعة": "Paid",
+    "غير مدفوعة": "Unpaid",
+    "ملخص الطلب والمستندات والمسار التشغيلي.": "Request, document, and workflow summary.",
+    "المحامي المعين": "Assigned lawyer",
+    "الطرف المرتبط بالطلب.": "The party associated with this request.",
+    "السجلات المالية المرتبطة بالطلبات.": "Financial records linked to requests.",
+    "مواعيد الشهر": "Monthly appointments",
+    "الشهر السابق": "Previous month",
+    "الشهر التالي": "Next month",
+    "ملف العميل": "Client profile",
+    "العودة للعملاء": "Back to clients",
+    "ملخص آمن للطلبات والقضايا والمواعيد والبيانات المالية.": "A summary of requests, matters, appointments, and financial records.",
+    "بيانات العميل": "Client information",
+    "البيانات اللازمة لإدارة العلاقة المهنية.": "Information needed to manage the professional relationship.",
+    "الطلبات المرتبطة بهذا العميل.": "Requests linked to this client.",
+    "ملفات العميل الحالية.": "Current client files.",
+    "نزاع عقد توريد": "Supply contract dispute",
+    "ملخص مالي": "Financial summary",
+    "معلومات للمتابعة فقط.": "For follow-up only.",
+    "1٬050": "1,050",
+    "اعرف ما يحتاج انتباهك وأدر ملفات عملائك بكفاءة.": "See what needs your attention and manage your client matters efficiently.",
+    "طلبات جديدة": "New requests",
+    "تحتاج قرارًا": "Needs a decision",
+    "إجمالي الأعمال": "Total matters",
+    "ملفات نشطة ومغلقة": "Open and closed files",
+    "طلبات تحتاج قرارًا": "Requests awaiting your decision",
+    "شركة مدار للتقنية · صياغة ومراجعة العقود": "Madar Technology Co. · Contract drafting and review",
+    "شركة مدار للتقنية · القضايا العمالية": "Madar Technology Co. · Employment matters",
+    "عبدالله الشهري · استشارة قانونية": "Abdullah Alshahri · Legal consultation",
+    "مراجعة الطلبات": "Review requests",
+    "إضافة قضية": "Add a matter",
+    "فتح التقويم": "Open calendar",
+    "أكمل بياناتك ليتمكن العملاء من التعرف على خبرتك ومجالات عملك.": "Complete your profile so clients can learn about your experience and practice areas.",
+    "عرض ملفي للعميل": "Preview my client profile",
+    "بيانات تظهر للعملاء": "Information shown to clients",
+    "حدّث بيانات الترخيص والخبرة والتخصص وأتعاب الاستشارة.": "Update your licence, experience, practice area, and consultation fee.",
+    "ملف مهني": "Professional profile",
+    "التخصص الرئيسي": "Primary practice area",
+    "أتعاب الاستشارة (ريال)": "Consultation fee (SAR)",
+    "عرّف العملاء بخبرتك": "Introduce clients to your experience",
+    "النبذة المهنية ومجالات الخدمة": "Professional bio and practice areas",
+    "اكتب نبذة واضحة، وحدّد الأعمال القانونية التي تقدمها.": "Write a clear bio and describe the legal services you offer.",
+    "مستشارة قانونية متخصصة في تأسيس الشركات والعقود التجارية وتسوية المنازعات بأسلوب عملي واضح.": "A legal consultant specializing in company formation, commercial contracts, and practical dispute resolution.",
+    "العقود التجارية، حوكمة الشركات، تأسيس المنشآت": "Commercial contracts, corporate governance, and business formation",
+    "للتواصل وإدارة الحساب": "Contact and account management",
+    "حفظ الملف المهني": "Save professional profile",
+    "عرض الملف العام": "View public profile",
+    "معاينة مباشرة": "Live preview",
+    "كيف سيظهر ملفك؟": "How your profile will appear",
+    "تنعكس التعديلات على صفحتك العامة في هذا المتصفح بعد الحفظ.": "After saving, changes appear on your public profile in this browser.",
+    "فتح صفحة المحامي ←": "Open lawyer profile →",
+    "تُحفظ البيانات في هذا المتصفح حاليًا. ربطها بحسابك على مختلف الأجهزة يتطلب تفعيل الخادم وقاعدة البيانات.": "This profile is currently saved in this browser. Using it across devices requires an active server and database.",
+    "مثال: القضايا التجارية": "Example: Commercial matters",
+    "متاح غدًا أو متاحة هذا الأسبوع": "Available tomorrow or later this week",
+    "اكتب نبذة تشرح خبرتك وطريقتك في مساعدة العملاء": "Describe your experience and how you help clients",
+    "مثال: العقود التجارية، تأسيس الشركات، تسوية النزاعات": "Example: Commercial contracts, company formation, and dispute resolution",
+    "صاحب الطلب": "Request owner",
+    "الرياض": "Riyadh",
+    "جدة": "Jeddah",
+    "الدمام": "Dammam",
+    "الخبر": "Al Khobar",
+    "مكة المكرمة": "Makkah",
+    "المدينة المنورة": "Madinah",
+    "الطائف": "Taif",
+    "تبوك": "Tabuk",
+    "أبها": "Abha",
+    "حائل": "Hail",
+    "جازان": "Jazan",
+    "نجران": "Najran",
+    "القصيم": "Al Qassim",
+    "د. نورة العتيبي": "Dr. Noura Alotaibi",
+    "أحمد السبيعي": "Ahmed Alsubaie",
+    "سارة الحربي": "Sarah Alharbi",
+    "خالد القحطاني": "Khalid Alqahtani",
+    "ريم الغامدي": "Reem Alghamdi",
+    "يوسف المطيري": "Yusuf Almutairi"
+  });
+
   const words = {
     "العميل": "Client", "العملاء": "Clients", "المحامي": "Lawyer", "المحامية": "Lawyer",
     "المستخدم": "User", "المستخدمين": "users", "الحساب": "account", "الحسابات": "accounts",
@@ -1231,7 +1353,8 @@
     [/^([0-9٠-٩]+)\s+سنوات$/, (_, count) => `${count} years`],
     [/^([0-9٠-٩.٫]+)\s+من\s+5$/, (_, rating) => `${rating} out of 5`],
     [/^من\s*([0-9٠-٩٬,]+)\s*ريال(?:ًا)?$/, (_, amount) => `From SAR ${westernDigits(amount)}`],
-    [/^([1-5])\.\s*(الخدمة|التفاصيل|المرفقات|التفضيلات|المراجعة)$/, (_, step, section) => `${step}. ${({ الخدمة: "Service", التفاصيل: "Details", المرفقات: "Attachments", التفضيلات: "Preferences", المراجعة: "Review" })[section]}`]
+    [/^([0-9٠-٩]+)\s*ريال(?:ًا|ا)?$/, (_, amount) => `SAR ${westernDigits(amount)}`],
+    [/^([1-5١-٥])\.\s*(الخدمة|التفاصيل|المستندات|المرفقات|التفضيلات|المراجعة)$/, (_, step, section) => `${westernDigits(step)}. ${({ الخدمة: "Service", التفاصيل: "Details", المستندات: "Documents", المرفقات: "Attachments", التفضيلات: "Preferences", المراجعة: "Review" })[section]}`]
   ];
 
   const phraseEntries = Object.entries(phrases).sort((a, b) => b[0].length - a[0].length);
@@ -1256,14 +1379,14 @@
     if (!normalized) return input;
     const dynamic = dynamicTranslations.map(([pattern, translate]) => normalized.match(pattern) && translate(...normalized.match(pattern))).find(Boolean);
     const replacement = phrases[normalized] || words[normalized] || dynamic;
-    if (!replacement) return input.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/،/g, ", ").replace(/؛/g, "; ");
+    if (!replacement) return input.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))).replace(/٬/g, ",").replace(/٫/g, ".").replace(/،/g, ", ").replace(/؛/g, "; ");
     const leading = input.match(/^\s*/)?.[0] || "";
     const trailing = input.match(/\s*$/)?.[0] || "";
     return leading + replacement + trailing;
   }
 
   function translateTextNode(node) {
-    if (node.parentElement?.closest("[data-language-toggle]")) return;
+    if (node.parentElement?.closest("[data-language-toggle], [data-no-auto-translate]")) return;
     const parent = node.parentElement;
     if (parent?.tagName === "OPTION" && !parent.hasAttribute("value")) parent.setAttribute("value", parent.textContent.trim());
     const current = node.nodeValue;
@@ -1275,7 +1398,7 @@
   }
 
   function translateAttribute(element, name) {
-    if (element.closest("[data-language-toggle]")) return;
+    if (element.closest("[data-language-toggle], [data-no-auto-translate]")) return;
     if (!element.hasAttribute(name)) return;
     const current = element.getAttribute(name);
     let states = attributeState.get(element);
@@ -1290,23 +1413,22 @@
   function translateTree(root) {
     if (!root) return;
     if (root.nodeType === Node.TEXT_NODE) { translateTextNode(root); return; }
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const parent = node.parentElement;
-        if (!parent || parent.closest("script, style, noscript, textarea, code, pre, [data-language-toggle]")) return NodeFilter.FILTER_REJECT;
-        return /[\u0600-\u06FF]/.test(node.nodeValue) || nodeState.has(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
-      }
-    });
-    while (walker.nextNode()) translateTextNode(walker.currentNode);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script, style, noscript, textarea, code, pre, [data-language-toggle], [data-no-auto-translate]")) continue;
+      if (/[\u0600-\u06FF]/.test(node.nodeValue) || nodeState.has(node)) translateTextNode(node);
+    }
     const elements = root.nodeType === Node.ELEMENT_NODE ? [root, ...root.querySelectorAll("*")] : [];
-    elements.forEach((element) => { if (!element.closest("[data-language-toggle]")) ["placeholder", "title", "aria-label", "alt"].forEach((name) => translateAttribute(element, name)); });
+    elements.forEach((element) => { if (!element.closest("[data-language-toggle], [data-no-auto-translate]")) ["placeholder", "title", "aria-label", "alt"].forEach((name) => translateAttribute(element, name)); });
   }
 
   function updateToggle() {
     document.querySelectorAll("[data-language-toggle]").forEach((button) => {
-      const label = language === "ar" ? "English" : "العربية";
-      const ariaLabel = language === "ar" ? "Switch to English" : "التبديل إلى العربية";
-      const title = language === "ar" ? "Switch language to English" : "تغيير لغة المنصة إلى العربية";
+      const label = language === "ar" ? "English" : "Arabic";
+      const ariaLabel = language === "ar" ? "Switch to English" : "Switch to Arabic";
+      const title = language === "ar" ? "Switch language to English" : "Switch language to Arabic";
       if (button.textContent !== label) button.textContent = label;
       if (button.getAttribute("aria-label") !== ariaLabel) button.setAttribute("aria-label", ariaLabel);
       if (button.getAttribute("aria-pressed") !== String(language === "en")) button.setAttribute("aria-pressed", String(language === "en"));

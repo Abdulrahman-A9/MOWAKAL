@@ -24,6 +24,10 @@
   color: #fff;
 }
 
+.dashboard-mobilebar .brand__mark {
+  display: none;
+}
+
 .dashboard-sidebar .brand__copy {
   min-width: 0;
 }

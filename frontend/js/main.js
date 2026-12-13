@@ -158,7 +158,13 @@
     ]);
     data.requests = requests.requests;
     data.messages = conversations.conversations;
-    data.appointments = appointments.appointments.map((item) => ({ ...item, time: item.date ? new Date(item.date).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" }) : "", date: item.date ? String(item.date).slice(0, 10) : "" }));
+    const appointmentLocale = window.MOWAKAL_I18N?.language === "en" ? "en" : "ar-SA";
+    data.appointments = appointments.appointments.map((item) => {
+      const date = item.date ? new Date(item.date) : null;
+      const validDate = date && Number.isFinite(date.getTime());
+      const dateKey = validDate ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-") : "";
+      return { ...item, time: validDate ? new Intl.DateTimeFormat(appointmentLocale, { hour: "numeric", minute: "2-digit" }).format(date) : "", date: dateKey };
+    });
     data.currentUser = result.user;
     if (role === "client") {
       data.clients = [{ id: result.user.id, name: result.user.name, initials: initials(result.user.name), email: result.user.email, phone: result.user.phone || "", city: result.user.city || "", status: "active", requests: data.requests.length, cases: 0 }];

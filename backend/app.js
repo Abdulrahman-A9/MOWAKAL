@@ -240,6 +240,10 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
     if (!["عادية", "عالية", "عاجلة"].includes(urgency)) bad("الأولوية غير صالحة");
     const city = optionalText(req.body?.city, "المدينة", 80);
     const lawyerId = req.body?.lawyerId ? positiveId(req.body.lawyerId) : null;
+    const appointmentValue = req.body?.appointmentDate;
+    const appointmentDate = appointmentValue ? new Date(appointmentValue) : null;
+    if (appointmentValue && (!Number.isFinite(appointmentDate.getTime()) || appointmentDate <= new Date())) bad("تاريخ الموعد غير صالح");
+    if (appointmentDate && !lawyerId) bad("لا يمكن حجز موعد قبل تعيين محامٍ");
     const services = await query("SELECT id FROM services WHERE id = ? AND active = 1", [serviceId]);
     if (!services[0]) bad("الخدمة غير متاحة");
     if (lawyerId) {
@@ -247,12 +251,17 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
       if (!lawyers[0]) bad("المحامي غير متاح");
     }
     const status = lawyerId ? "waiting_lawyer" : "submitted";
-    const id = await transaction(async (connection) => {
+    const createdRequest = await transaction(async (connection) => {
       const created = await query("INSERT INTO requests (client_id, lawyer_id, service_id, title, description, urgency, city, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [req.actor.id, lawyerId, serviceId, title, description, urgency, city, status], connection);
       await query("INSERT INTO request_events (request_id, actor_id, status) VALUES (?, ?, 'created'), (?, ?, ?)", [created.insertId, req.actor.id, created.insertId, req.actor.id, status], connection);
-      return created.insertId;
+      let appointmentId = null;
+      if (appointmentDate) {
+        const appointment = await query("INSERT INTO appointments (request_id, client_id, lawyer_id, appointment_date, notes) VALUES (?, ?, ?, ?, ?)", [created.insertId, req.actor.id, lawyerId, appointmentDate, null], connection);
+        appointmentId = String(appointment.insertId);
+      }
+      return { requestId: String(created.insertId), appointmentId };
     });
-    res.status(201).json({ status: "ok", requestId: String(id), message: "تم إرسال الطلب بنجاح" });
+    res.status(201).json({ status: "ok", ...createdRequest, message: "تم إرسال الطلب بنجاح" });
   }));
   app.get("/api/requests", authenticate, route(async (req, res) => {
     if (req.query.clientId && (req.actor.role !== "client" || positiveId(req.query.clientId) !== req.actor.id)) throw new HttpError(403, "لا تملك صلاحية عرض هذه الطلبات");

@@ -581,6 +581,7 @@
     ,"موعد مقترح": "Proposed time"
     ,"ملاحظة (اختياري)": "Note (optional)"
     ,"تم إرسال اقتراح الموعد.": "Your appointment suggestion was sent."
+    ,"أدخل التاريخ والوقت معًا لإرسال اقتراح الموعد.": "Enter both a date and time to propose an appointment."
     ,"ملفات العمل": "Work files"
     ,"تُعرض هنا طلبات الخدمات المرتبطة بحسابك؛ ولا تمثل سجلًا قضائيًا رسميًا.": "This page lists service requests linked to your account. It is not an official court case record."
     ,"ستظهر طلبات الخدمات هنا بعد إنشائها أو إسنادها إلى حسابك.": "Service requests will appear here when created or assigned to your account."

@@ -260,6 +260,28 @@ h4 {
   font-size: 0.76rem;
 }
 
+.mohammed-assistant__new-conversation {
+  display: inline-flex;
+  min-height: 32px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border: 1px solid rgba(201, 164, 93, 0.55);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--assistant-navy);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mohammed-assistant__new-conversation:hover {
+  border-color: var(--assistant-gold);
+  background: #fbf8f1;
+}
+
 .mohammed-assistant__controls {
   display: inline-flex;
   gap: 5px;
@@ -434,6 +456,16 @@ h4 {
     inset-block-end: calc(max(12px, env(safe-area-inset-bottom)) + 60px);
     width: auto;
     max-height: min(68dvh, 560px);
+  }
+
+  .mohammed-assistant__header {
+    gap: 7px;
+    padding-inline: 11px;
+  }
+
+  .mohammed-assistant__new-conversation {
+    padding-inline: 7px;
+    font-size: 0.68rem;
   }
 
   .mohammed-assistant__panel[data-minimized="true"] {

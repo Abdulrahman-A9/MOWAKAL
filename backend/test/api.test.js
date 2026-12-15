@@ -30,13 +30,18 @@ const requestRow = {
   created_at: "2026-10-04T00:00:00Z", updated_at: "2026-10-04T00:00:00Z",
   lawyer_name: "Lawyer One", client_name: "Client One"
 };
+const appointments = [{ id: 44, request_id: 99, client_id: 1, lawyer_id: 10, appointment_date: new Date("2035-06-11T10:30:00.000Z"), notes: "Video consultation" }];
 const events = [{ request_id: 99, status: "created" }, { request_id: 99, status: "waiting_lawyer" }];
 let insertedMessage = null;
+let insertedAppointment = null;
+let nextCreatedRequestId = 200;
+let nextAppointmentId = 45;
 const auditEvents = [];
 
 const db = {
   async query(sql, params = []) {
     if (sql.startsWith("SELECT id, name, email, phone, city, role, status FROM users WHERE id")) return [[users.find((item) => item.id === Number(params[0]))].filter(Boolean)];
+    if (sql.startsWith("SELECT id, name, email, phone FROM users WHERE id = ? AND role = 'client'")) return [users.filter((item) => item.id === Number(params[0]) && item.role === "client").map(({ id, name, email, phone }) => ({ id, name, email, phone }))];
     if (sql.startsWith("SELECT u.id, u.name, u.email, u.phone, u.city, u.role, u.status, u.created_at, l.id AS lawyer_id")) {
       const user = users.find((item) => item.id === Number(params[0]));
       if (!user) return [[]];
@@ -50,11 +55,35 @@ const db = {
     if (sql.includes("FROM requests r LEFT JOIN lawyers") && sql.includes("WHERE r.id")) return [[Number(params[0]) === 99 ? requestRow : null].filter(Boolean)];
     if (sql.includes("FROM requests r LEFT JOIN lawyers") && sql.includes("WHERE r.client_id")) return [[Number(params[0]) === 1 ? requestRow : null].filter(Boolean)];
     if (sql.includes("FROM requests r LEFT JOIN lawyers") && sql.includes("WHERE r.lawyer_id")) return [[Number(params[0]) === 10 ? requestRow : null].filter(Boolean)];
+    if (sql.includes("FROM appointments a JOIN requests r")) {
+      const isLawyer = sql.includes("a.lawyer_id = ?");
+      const ownerId = Number(params[0]);
+      return [appointments.filter((item) => isLawyer ? item.lawyer_id === ownerId : item.client_id === ownerId).map((item) => ({
+        ...item,
+        title: requestRow.title,
+        request_status: requestRow.status,
+        service_name: services.find((service) => service.id === requestRow.service_id)?.name || "Consultation",
+        client_name: users.find((user) => user.id === item.client_id)?.name
+      }))];
+    }
+    if (sql.startsWith("SELECT id FROM services WHERE id = ? AND active = 1")) return [services.filter((item) => item.id === params[0] && item.active).map(({ id }) => ({ id }))];
+    if (sql.startsWith("SELECT l.id FROM lawyers l JOIN users u")) return [lawyers.filter((item) => item.id === Number(params[0]) && item.verified && users.find((user) => user.id === item.user_id)?.status === "active").map(({ id }) => ({ id }))];
     if (sql.startsWith("SELECT request_id, status FROM request_events")) return [events.filter((item) => params.includes(item.request_id))];
     if (sql.startsWith("SELECT m.id, m.sender_id")) return [[]];
     if (sql.startsWith("INSERT INTO messages")) { insertedMessage = params; return [{ insertId: 300 }]; }
+    if (sql.startsWith("INSERT INTO requests (client_id, lawyer_id")) return [{ insertId: nextCreatedRequestId++ }];
+    if (sql.startsWith("INSERT INTO appointments")) {
+      const [request_id, client_id, lawyer_id, appointment_date, notes] = params;
+      insertedAppointment = { request_id, client_id, lawyer_id, appointment_date, notes };
+      appointments.push({ id: nextAppointmentId, ...insertedAppointment });
+      return [{ insertId: nextAppointmentId++ }];
+    }
     if (sql.startsWith("UPDATE requests SET status")) { requestRow.status = params[0]; return [{ affectedRows: 1 }]; }
-    if (sql.startsWith("INSERT INTO request_events")) { events.push({ request_id: params[0], status: params[2] }); return [{ insertId: 1 }]; }
+    if (sql.startsWith("INSERT INTO request_events")) {
+      if (params.length === 5) events.push({ request_id: params[0], status: "created" }, { request_id: params[2], status: params[4] });
+      else events.push({ request_id: params[0], status: params[2] });
+      return [{ insertId: 1 }];
+    }
     if (sql.startsWith("SELECT id, name, role, status, created_at FROM users ORDER BY")) return [users.map(({ id, name, role, status, created_at }) => ({ id, name, role, status, created_at }))];
     if (sql.startsWith("SELECT id, role, status FROM users WHERE id = ? FOR UPDATE")) return [[users.find((item) => item.id === Number(params[0]))].filter(Boolean).map(({ id, role, status }) => ({ id, role, status }))];
     if (sql.startsWith("UPDATE users SET status =")) { const user = users.find((item) => item.id === Number(params[1])); user.status = params[0]; return [{ affectedRows: 1 }]; }
@@ -75,7 +104,21 @@ const db = {
     if (sql.startsWith("DELETE FROM lawyers WHERE id = ?")) { const index = lawyers.findIndex((item) => item.id === Number(params[0])); if (index >= 0) lawyers.splice(index, 1); return [{ affectedRows: index >= 0 ? 1 : 0 }]; }
     if (sql.startsWith("DELETE FROM users WHERE id = ?")) { const index = users.findIndex((item) => item.id === Number(params[0])); if (index >= 0) users.splice(index, 1); return [{ affectedRows: index >= 0 ? 1 : 0 }]; }
     if (sql.startsWith("SELECT COUNT(*) AS total FROM users")) return [[{ total: users.length }]];
+    if (sql.startsWith("SELECT role, COUNT(*) AS total FROM users GROUP BY role")) {
+      const counts = users.reduce((result, user) => { result[user.role] = (result[user.role] || 0) + 1; return result; }, {});
+      return [Object.entries(counts).map(([role, total]) => ({ role, total }))];
+    }
+    if (sql.startsWith("SELECT verification_status AS status, COUNT(*) AS total, SUM(verified = 1) AS verified FROM lawyers GROUP BY verification_status")) {
+      const counts = lawyers.reduce((result, lawyer) => {
+        const entry = result[lawyer.verification_status] || (result[lawyer.verification_status] = { status: lawyer.verification_status, total: 0, verified: 0 });
+        entry.total += 1;
+        entry.verified += Number(lawyer.verified) === 1 ? 1 : 0;
+        return result;
+      }, {});
+      return [Object.values(counts)];
+    }
     if (sql.startsWith("SELECT COUNT(*) AS total FROM lawyers")) return [[{ total: lawyers.length }]];
+    if (sql.startsWith("SELECT COUNT(*) AS total FROM services WHERE active = 1")) return [[{ total: services.filter((item) => item.active).length }]];
     if (sql.startsWith("SELECT status, COUNT(*) AS total FROM requests")) return [[{ status: requestRow.status, total: 1 }]];
     if (sql.startsWith("SELECT id, actor_id, action")) return [[]];
     if (sql.startsWith("SELECT id, name, license_number")) return [[]];
@@ -124,7 +167,7 @@ test("protected API enforces identity, roles and request ownership", async (t) =
   const badToken = await fetch(base + "/api/me", { headers: { Authorization: "Bearer invalid" } });
   assert.equal(badToken.status, 401);
   assert.equal((await call("/api/auth/register", { method: "POST", body: { name: "Evil", email: "evil@example.test", password: "password123", role: "admin" } })).code, 400);
-  for (const path of ["/api/admin/users", "/api/requests/client/1", "/api/messages/99", "/api/appointments/client/1"]) {
+  for (const path of ["/api/admin/users", "/api/requests/client/1", "/api/requests/99/client", "/api/messages/99", "/api/appointments/client/1"]) {
     assert.equal((await call(path)).code, 401, path + " requires authentication");
   }
   assert.equal((await call("/api/requests/99/status", { method: "PUT", body: { status: "accepted" } })).code, 401);
@@ -134,6 +177,14 @@ test("protected API enforces identity, roles and request ownership", async (t) =
   assert.equal(jwt.verify(login.data.token, secret).sub, "1");
   assert.equal((await call("/api/requests/client/1", { actor: 1 })).code, 200);
   assert.equal((await call("/api/requests/client/1", { actor: 2 })).code, 403);
+  const chosenAppointmentDate = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const consultationRequest = await call("/api/requests", { actor: 1, method: "POST", body: { serviceId: "SERV-001", title: "Consultation", description: "Request details", urgency: "عادية", city: "Riyadh", lawyerId: 10, appointmentDate: chosenAppointmentDate } });
+  assert.equal(consultationRequest.code, 201);
+  assert.equal(consultationRequest.data.appointmentId, "45");
+  assert.equal(insertedAppointment.request_id, 200);
+  assert.equal(insertedAppointment.client_id, 1);
+  assert.equal(insertedAppointment.lawyer_id, 10);
+  assert.equal(insertedAppointment.appointment_date.toISOString(), chosenAppointmentDate, "the selected consultation date is persisted with the request");
   assert.equal((await call("/api/requests/99", { actor: 1 })).code, 200);
   assert.equal((await call("/api/requests/99", { actor: 2 })).code, 404);
   assert.equal((await call("/api/requests/99", { actor: 3 })).code, 200);
@@ -143,9 +194,22 @@ test("protected API enforces identity, roles and request ownership", async (t) =
   assert.equal((await call("/api/requests/99", { actor: 3 })).code, 403);
   assert.equal((await call("/api/messages/99", { actor: 3 })).code, 403);
   assert.equal((await call("/api/clients", { actor: 3 })).code, 403);
+  assert.equal((await call("/api/appointments", { actor: 3 })).code, 403);
   lawyers[0].verified = 1;
   assert.equal((await call("/api/messages/99", { actor: 2 })).code, 404);
   assert.equal((await call("/api/messages/99", { actor: 5 })).code, 404);
+
+  const proposedLawyerAppointments = await call("/api/appointments", { actor: 3 });
+  assert.equal(proposedLawyerAppointments.code, 200);
+  assert.equal(proposedLawyerAppointments.data.appointments[0].status, "pending", "a proposed time is not confirmed before lawyer acceptance");
+  assert.equal(proposedLawyerAppointments.data.appointments[0].clientName, "Client One");
+  assert.equal("email" in proposedLawyerAppointments.data.appointments[0], false, "appointment listings do not expose contact details");
+  assert.deepEqual((await call("/api/appointments", { actor: 4 })).data.appointments, [], "other lawyers cannot see this client's appointment");
+  const clientOwnAppointment = await call("/api/appointments", { actor: 1 });
+  assert.equal(clientOwnAppointment.data.appointments[0].status, "pending");
+  assert.equal("clientName" in clientOwnAppointment.data.appointments[0], false, "client appointment response omits redundant identity data");
+  assert.equal((await call("/api/requests/99/client", { actor: 1 })).code, 403, "clients cannot use the lawyer contact endpoint");
+  assert.equal((await call("/api/requests/99/client", { actor: 4 })).code, 404, "unassigned lawyers cannot obtain client contact details");
 
   assert.equal((await call("/api/messages", { actor: 2, method: "POST", body: { requestId: 99, content: "Intrusion" } })).code, 404);
   assert.equal((await call("/api/messages", { actor: 1, method: "POST", body: { requestId: 99, content: "Hello", sender_id: 2, sender_role: "admin" } })).code, 201);
@@ -155,8 +219,26 @@ test("protected API enforces identity, roles and request ownership", async (t) =
   assert.equal((await call("/api/requests/99/status", { actor: 3, method: "PATCH", body: { status: "completed" } })).code, 409);
   assert.equal((await call("/api/requests/99/status", { actor: 3, method: "PATCH", body: { status: "accepted" } })).code, 200);
   assert.equal((await call("/api/requests/99/status", { actor: 3, method: "PATCH", body: { status: "accepted" } })).code, 409);
+  const acceptedLawyerAppointments = await call("/api/appointments", { actor: 3 });
+  assert.equal(acceptedLawyerAppointments.data.appointments[0].status, "scheduled", "the accepted consultation is confirmed for the lawyer's calendar");
+  assert.equal(acceptedLawyerAppointments.data.appointments[0].serviceName, "Consultation");
+  const requestClientDetails = await call("/api/requests/99/client", { actor: 3 });
+  assert.deepEqual(requestClientDetails.data.client, { id: "1", name: "Client One", email: "one@example.test", phone: "0500000001" });
+  assert.equal("password_hash" in requestClientDetails.data.client, false);
+  requestRow.status = "rejected";
+  assert.equal((await call("/api/requests/99/client", { actor: 3 })).code, 404, "client contact is hidden after the request is rejected");
+  requestRow.status = "accepted";
 
   assert.equal((await call("/api/admin/users", { actor: 1 })).code, 403);
+  const report = await call("/api/admin/stats", { actor: 5 });
+  assert.equal(report.code, 200);
+  assert.equal(report.data.stats.totalUsers, 7);
+  assert.equal(report.data.stats.verifiedLawyers, 2);
+  assert.equal(report.data.stats.pendingLawyerVerifications, 1);
+  assert.equal(report.data.stats.activeServices, 2);
+  assert.deepEqual(report.data.stats.userRoleCounts, { client: 2, lawyer: 3, admin: 1, verifier: 1 });
+  assert.deepEqual(report.data.stats.requestCounts, { accepted: 1 });
+  assert.equal("email" in report.data.stats, false, "reports contain aggregate indicators only");
   const admin = await call("/api/admin/users", { actor: 5 });
   assert.equal(admin.code, 200);
   assert.deepEqual(Object.keys(admin.data.users[0]).sort(), ["createdAt", "id", "name", "role", "status"]);

@@ -276,6 +276,14 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
     const events = await requestTimeline([Number(item.id)]);
     res.json({ status: "ok", request: safeRequest(item, events.get(String(item.id))) });
   }));
+  app.get("/api/requests/:id/client", authenticate, allow("lawyer"), route(async (req, res) => {
+    const item = await requestFor(req.params.id, req.actor);
+    if (["rejected", "cancelled"].includes(item.status)) throw new HttpError(404, "بيانات العميل غير متاحة لهذا الطلب");
+    const rows = await query("SELECT id, name, email, phone FROM users WHERE id = ? AND role = 'client'", [item.client_id]);
+    const client = rows[0];
+    if (!client) throw new HttpError(404, "بيانات العميل غير متاحة لهذا الطلب");
+    res.json({ status: "ok", client: { id: String(client.id), name: client.name, email: client.email, phone: client.phone || "" } });
+  }));
   const transitions = { waiting_lawyer: ["accepted", "under_review", "rejected"], under_review: ["accepted", "rejected"], accepted: ["in_progress"], in_progress: ["completed"] };
   const updateStatus = route(async (req, res) => {
     if (req.actor.role !== "lawyer" || !req.actor.verified) throw new HttpError(403, "هذا الإجراء للمحامي الموثّق المرتبط بالطلب");
@@ -331,8 +339,13 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
     if (!["client", "lawyer"].includes(req.actor.role)) throw new HttpError(403, "لا تملك صلاحية عرض المواعيد");
     const field = req.actor.role === "client" ? "a.client_id" : "a.lawyer_id";
     const id = req.actor.role === "client" ? req.actor.id : req.actor.lawyerId;
-    const rows = await query("SELECT a.id, a.request_id, a.client_id, a.lawyer_id, a.appointment_date, a.notes, r.title FROM appointments a JOIN requests r ON r.id = a.request_id WHERE " + field + " = ? ORDER BY a.appointment_date ASC LIMIT 100", [id]);
-    res.json({ status: "ok", appointments: rows.map((row) => ({ id: String(row.id), requestId: String(row.request_id), clientId: String(row.client_id), lawyerId: String(row.lawyer_id), title: row.title, date: iso(row.appointment_date), notes: row.notes, status: "scheduled" })) });
+    const rows = await query("SELECT a.id, a.request_id, a.client_id, a.lawyer_id, a.appointment_date, a.notes, r.title, r.status AS request_status, s.name AS service_name, u.name AS client_name FROM appointments a JOIN requests r ON r.id = a.request_id JOIN users u ON u.id = r.client_id LEFT JOIN services s ON s.id = r.service_id WHERE " + field + " = ? ORDER BY a.appointment_date ASC LIMIT 100", [id]);
+    res.json({ status: "ok", appointments: rows.map((row) => ({
+      id: String(row.id), requestId: String(row.request_id), clientId: String(row.client_id), lawyerId: String(row.lawyer_id),
+      title: row.title, serviceName: row.service_name || "", clientName: req.actor.role === "lawyer" ? row.client_name : undefined,
+      date: iso(row.appointment_date), notes: row.notes, requestStatus: row.request_status,
+      status: row.request_status === "completed" ? "completed" : ["accepted", "in_progress"].includes(row.request_status) ? "scheduled" : "pending"
+    })) });
   }));
   app.post("/api/appointments", authenticate, allow("client"), route(async (req, res) => {
     const item = await requestFor(req.body?.requestId ?? req.body?.request_id, req.actor);
@@ -489,19 +502,26 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
     res.json({ status: "ok", ...result });
   }));
   app.get("/api/admin/stats", authenticate, allow("admin"), route(async (req, res) => {
-    const [users, verifiedLawyers, pendingLawyers, activeServices, requests] = await Promise.all([
+    const [users, userRoles, lawyerVerifications, activeServices, requests] = await Promise.all([
       query("SELECT COUNT(*) AS total FROM users"),
-      query("SELECT COUNT(*) AS total FROM lawyers WHERE verified = 1 AND verification_status = 'approved'"),
-      query("SELECT COUNT(*) AS total FROM lawyers WHERE verification_status = 'pending'"),
+      query("SELECT role, COUNT(*) AS total FROM users GROUP BY role"),
+      query("SELECT verification_status AS status, COUNT(*) AS total, SUM(verified = 1) AS verified FROM lawyers GROUP BY verification_status"),
       query("SELECT COUNT(*) AS total FROM services WHERE active = 1"),
       query("SELECT status, COUNT(*) AS total FROM requests GROUP BY status")
     ]);
     const requestCounts = Object.fromEntries(requests.map((row) => [row.status, Number(row.total)]));
+    const roleCounts = Object.fromEntries(userRoles.map((row) => [row.role, Number(row.total)]));
+    const verificationCounts = Object.fromEntries(lawyerVerifications.map((row) => [row.status, Number(row.total)]));
+    const verifiedLawyers = Number(lawyerVerifications.find((row) => row.status === "approved")?.verified || 0);
     const activeRequests = Object.entries(requestCounts).reduce((total, [status, count]) => total + (["completed", "rejected", "cancelled"].includes(status) ? 0 : count), 0);
     res.json({ status: "ok", stats: {
       totalUsers: Number(users[0].total),
-      verifiedLawyers: Number(verifiedLawyers[0].total),
-      pendingLawyerVerifications: Number(pendingLawyers[0].total),
+      userRoleCounts: roleCounts,
+      totalLawyerProfiles: Object.values(verificationCounts).reduce((total, count) => total + count, 0),
+      verifiedLawyers,
+      pendingLawyerVerifications: verificationCounts.pending || 0,
+      rejectedLawyerVerifications: verificationCounts.rejected || 0,
+      lawyerVerificationCounts: { ...verificationCounts, verified: verifiedLawyers },
       activeServices: Number(activeServices[0].total),
       activeRequests,
       requestCounts

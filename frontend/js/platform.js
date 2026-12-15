@@ -16,7 +16,7 @@
   const caseFile = (id) => find(d.cases, id);
   const serviceName = (id) => service(id)?.name || "خدمة قانونية";
   const lawyerName = (id) => lawyer(id)?.name || "بانتظار التعيين";
-  const clientName = (id) => client(id)?.name || "عميل المنصة";
+  const clientName = (id) => client(id)?.name || d.requests.find((item) => String(item.clientId) === String(id))?.clientName || "عميل المنصة";
   const pageLink = (area, page, id) => href(area + "/" + page + (id ? "?id=" + encodeURIComponent(id) : ""));
   const avatar = (initials) => '<span class="avatar avatar--sm avatar--light">' + e(initials || "م") + '</span>';
   const person = (name, sub, initials) => '<div class="person-cell">' + avatar(initials) + '<div><strong>' + e(name) + '</strong><span>' + e(sub) + '</span></div></div>';
@@ -312,10 +312,29 @@
 
   function requestsPage(role) {
     const area = role === "lawyer" ? "lawyer" : role === "admin" ? "admin" : "client";
-    wrap(role === "client" ? "طلباتي" : role === "lawyer" ? "طلبات العملاء" : "إدارة الطلبات", "تابع دورة الطلبات القانونية من منظور واضح.", '<section class="card card--padded">' + tabs([["all", "الكل"], ["under_review", "قيد المراجعة"], ["waiting_lawyer", "بانتظار المحامي"], ["accepted", "مقبول"], ["in_progress", "قيد التنفيذ"], ["completed", "مكتمل"], ["rejected", "مرفوض"]]) + toolbar() + '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>رقم الطلب</th><th>الخدمة</th><th>' + (role === "client" ? "المحامي" : "العميل") + '</th><th>المدينة</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody data-request-table></tbody></table></div></section>');
+    const clientDialog = role === "lawyer" ? '<div class="modal-backdrop" data-request-client-dialog hidden><section class="modal request-client-dialog" role="dialog" aria-modal="true" aria-labelledby="request-client-title"><div class="modal__header"><div><h2 id="request-client-title">تفاصيل العميل</h2><p>بيانات التواصل الخاصة بالعميل المرتبط بهذا الطلب.</p></div><button class="modal__close" type="button" aria-label="إغلاق" data-close-request-client>×</button></div><div class="modal__body" data-request-client-content></div></section></div>' : "";
+    wrap(role === "client" ? "طلباتي" : role === "lawyer" ? "طلبات العملاء" : "إدارة الطلبات", "تابع دورة الطلبات القانونية من منظور واضح.", '<section class="card card--padded">' + tabs([["all", "الكل"], ["under_review", "قيد المراجعة"], ["waiting_lawyer", "بانتظار المحامي"], ["accepted", "مقبول"], ["in_progress", "قيد التنفيذ"], ["completed", "مكتمل"], ["rejected", "مرفوض"]]) + toolbar() + '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>رقم الطلب</th><th>الخدمة</th><th>' + (role === "client" ? "المحامي" : "العميل") + '</th><th>المدينة</th><th>الحالة</th><th>آخر تحديث</th><th>الإجراء</th></tr></thead><tbody data-request-table></tbody></table></div></section>' + clientDialog);
     const target = document.querySelector("[data-request-table]"), search = document.querySelector("[data-search]"), buttons = document.querySelectorAll("[data-filter]"); let selected = "all";
-    const draw = () => { const list = d.requests.filter((item) => (selected === "all" || item.status === selected) && (!search.value || (item.id + item.title + serviceName(item.serviceId)).toLowerCase().includes(search.value.toLowerCase()))); target.innerHTML = list.length ? list.map((item) => '<tr><td><a class="table-link" href="' + pageLink(area, "request-details.html", item.id) + '">' + e(item.id) + '</a></td><td><strong>' + e(item.title) + '</strong><span class="table-subtext">' + e(serviceName(item.serviceId)) + '</span></td><td>' + e(role === "client" ? lawyerName(item.lawyerId) : clientName(item.clientId)) + '</td><td>' + e(item.city) + '</td><td>' + ui.statusBadge(item.status) + '</td><td>' + e(item.updatedAt) + '</td><td>' + button("التفاصيل", pageLink(area, "request-details.html", item.id), "button button--ghost button--small") + '</td></tr>').join("") : '<tr><td colspan="7">' + empty("لا توجد طلبات", "ستظهر الطلبات هنا عند توفرها.") + '</td></tr>'; };
+    const draw = () => { const list = d.requests.filter((item) => (selected === "all" || item.status === selected) && (!search.value || (item.id + item.title + serviceName(item.serviceId)).toLowerCase().includes(search.value.toLowerCase()))); target.innerHTML = list.length ? list.map((item) => { const canViewClient = role === "lawyer" && !["rejected", "cancelled"].includes(item.status); return '<tr><td><a class="table-link" href="' + pageLink(area, "request-details.html", item.id) + '">' + e(item.id) + '</a></td><td><strong>' + e(item.title) + '</strong><span class="table-subtext">' + e(serviceName(item.serviceId)) + '</span></td><td>' + e(role === "client" ? lawyerName(item.lawyerId) : clientName(item.clientId)) + '</td><td>' + e(item.city) + '</td><td>' + ui.statusBadge(item.status) + '</td><td>' + e(item.updatedAt) + '</td><td><div class="row-actions">' + button("تفاصيل الطلب", pageLink(area, "request-details.html", item.id), "button button--ghost button--small") + (canViewClient ? '<button type="button" class="button button--outline button--small" data-request-client-details="' + e(item.id) + '">تفاصيل العميل</button>' : "") + '</div></td></tr>'; }).join("") : '<tr><td colspan="7">' + empty("لا توجد طلبات", "ستظهر الطلبات هنا عند توفرها.") + '</td></tr>'; };
     buttons.forEach((item) => item.addEventListener("click", () => { buttons.forEach((buttonEl) => buttonEl.classList.remove("is-active")); item.classList.add("is-active"); selected = item.dataset.filter; draw(); })); search.addEventListener("input", draw); draw();
+    if (role === "lawyer" && live()) {
+      const dialog = root().querySelector("[data-request-client-dialog]");
+      const content = dialog.querySelector("[data-request-client-content]");
+      root().addEventListener("click", async (event) => {
+        if (event.target.closest("[data-close-request-client]") || event.target === dialog) { dialog.hidden = true; return; }
+        const trigger = event.target.closest("[data-request-client-details]");
+        if (!trigger) return;
+        trigger.disabled = true;
+        dialog.hidden = false;
+        content.innerHTML = '<p role="status">جارٍ تحميل بيانات العميل...</p>';
+        try {
+          const result = await api().request("/api/requests/" + encodeURIComponent(trigger.dataset.requestClientDetails) + "/client", { authenticated: true });
+          content.innerHTML = info([["الاسم", result.client.name], ["رقم الجوال", result.client.phone || "—"], ["البريد الإلكتروني", result.client.email || "—"]]);
+        } catch (error) {
+          content.innerHTML = '<p role="alert">' + e(error.message) + '</p>';
+        } finally { trigger.disabled = false; }
+      });
+    }
   }
 
   function requestDetails(role) {
@@ -539,7 +558,50 @@
   function verifications() { admin("verifications"); const body = '<section class="card card--padded">' + toolbar() + '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>المحامي</th><th>الترخيص</th><th>التخصص</th><th>المدينة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>' + d.verifications.map((item) => '<tr><td>' + person(item.name, item.id, item.name.slice(0, 2)) + '</td><td>' + e(item.license) + '</td><td>' + e(item.specialty) + '</td><td>' + e(item.city) + '</td><td>' + ui.statusBadge(item.status) + '</td><td>' + button("مراجعة", href("admin/verification-details.html?id=" + item.id), "button button--outline button--small") + '</td></tr>').join("") + '</tbody></table></div></section>'; set(heading("توثيق المحامين", "راجع الطلبات المهنية قبل اعتماد الحسابات.") + body); }
   function verificationDetails() { const item = find(d.verifications, qp("id", "VER-001")); if (!item) { wrap("طلب التوثيق غير موجود", "تعذر العثور على الطلب.", '<section class="card card--padded">' + empty("لم يتم العثور على الطلب") + '</section>'); return; } wrap("تفاصيل التوثيق", item.name, "راجع المعلومات المهنية وبيانات المستندات قبل اتخاذ القرار.", button("العودة للطلبات", href("admin/lawyer-verifications.html"), "button button--outline")); root().insertAdjacentHTML("beforeend", '<div class="detail-layout"><section class="card card--padded">' + header("المعلومات المهنية", "بيانات مقدمة من المحامي.") + info([["الاسم", item.name], ["رقم الترخيص", item.license], ["التخصص", item.specialty], ["المدينة", item.city], ["سنوات الخبرة", item.experience], ["الحالة", ui.statusBadge(item.status), true]]) + '</section><aside class="card card--padded">' + header("الإجراءات", "تحديث محاكٍ لحالة الطلب.") + '<div class="stack-actions"><button class="button button--primary\" data-verification=\"approved\">اعتماد المحامي</button><button class="button button--outline\" data-verification=\"more_info\">طلب معلومات إضافية</button><button class="button button--danger\" data-verification=\"rejected\">رفض الطلب</button></div></aside></div>'); root().addEventListener("click", (event) => { const action = event.target.closest("[data-verification]"); if (action) { item.status = action.dataset.verification; ui.showToast("تم تحديث حالة طلب التوثيق.", action.dataset.verification === "rejected" ? "danger" : "success"); } }); }
   function adminServices() { wrap("الخدمات القانونية", "عرض كتالوج الخدمات في وضع المعاينة.", '<section class="card card--padded"><p class="field-help">تتطلب إضافة الخدمات أو تعديلها أو حذفها اتصالًا فعليًا بخادم المنصة؛ لن تُعرض هنا إجراءات توحي بحفظ غير حقيقي.</p><div class="data-table-wrap"><table class="data-table"><thead><tr><th>الخدمة</th><th>المجال</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>' + d.services.map((item) => '<tr><td>' + person(item.name, item.id, item.icon) + '</td><td>' + e(item.category) + '</td><td>' + e(item.type) + '</td><td>' + (item.active ? ui.statusBadge("active", "متاحة") : "متوقفة") + '</td></tr>').join("") + '</tbody></table></div></section>'); }
-  function reports() { wrap("التقارير", "ملخصات تشغيلية قابلة للربط لاحقًا بمصادر البيانات الفعلية.", '<div class="report-grid"><article class="card card--padded"><h2>أداء الطلبات</h2><p>توزيع الطلبات حسب الحالة خلال الشهر الحالي.</p><div class="report-bars"><span style="width:82%"><b>مكتملة</b><i>٣٤٪</i></span><span style="width:64%"><b>قيد التنفيذ</b><i>٢٨٪</i></span><span style="width:42%"><b>قيد المراجعة</b><i>١٨٪</i></span></div></article><article class="card card--padded"><h2>رضا العملاء</h2><p>متوسط التقييمات المنشورة.</p><strong class="report-number">٤٫٨ / ٥</strong><div class="review-stars">★★★★★</div></article><article class="card card--padded"><h2>التوثيق المهني</h2><p>طلبات مكتملة البيانات.</p><strong class="report-number">٨٦٪</strong></article></div>'); }
+  function reports() {
+    const report = d.adminStats;
+    const retry = '<button class="button button--outline button--small" type="button" data-admin-reports-retry>إعادة المحاولة</button>';
+    if (!report) {
+      wrap("تقارير المنصة", "مؤشرات تشغيلية مجمّعة دون محتوى الطلبات أو بيانات أصحاب الحسابات.", '<section class="card card--padded admin-report-empty"><span class="admin-report-empty__icon" aria-hidden="true">▥</span><h2>المؤشرات غير متاحة حاليًا</h2><p>يلزم اتصال لوحة الإدارة بالخادم لعرض أعداد المنصة الفعلية.</p>' + retry + '</section>');
+      root().querySelector("[data-admin-reports-retry]")?.addEventListener("click", () => window.location.reload());
+      return;
+    }
+    const locale = window.MOWAKAL_I18N?.language === "en" ? "en-US" : "ar-SA";
+    const count = (value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value) || 0);
+    const percent = (value, total) => total ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(value / total) : new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(0);
+    const requests = report.requestCounts || {};
+    const totalRequests = Object.values(requests).reduce((sum, value) => sum + (Number(value) || 0), 0);
+    const completedRequests = Number(requests.completed) || 0;
+    const activeRequests = Number(report.activeRequests) || 0;
+    const verifiedLawyers = Number(report.verifiedLawyers) || 0;
+    const pendingVerifications = Number(report.pendingLawyerVerifications) || 0;
+    const rejectedVerifications = Number(report.rejectedLawyerVerifications) || 0;
+    const totalLawyerProfiles = Number(report.totalLawyerProfiles) || verifiedLawyers + pendingVerifications + rejectedVerifications;
+    const metrics = [
+      ["الحسابات المسجلة", report.totalUsers, "إجمالي حسابات المنصة", "accounts", "gold"],
+      ["المحامون الموثقون", verifiedLawyers, "ملفات مهنية معتمدة", "verified", "success"],
+      ["الطلبات النشطة", activeRequests, "تحتاج إلى متابعة", "requests", "warning"],
+      ["الخدمات النشطة", report.activeServices, "الخدمات المتاحة في الكتالوج", "services", "info"],
+      ["نسبة إكمال الطلبات", percent(completedRequests, totalRequests), "من إجمالي الطلبات المسجلة", "completion", "navy"]
+    ];
+    const metricCards = '<section class="admin-kpi-grid admin-report-kpis" aria-label="المؤشرات الإجمالية">' + metrics.map(([label, value, hint, icon, tone]) => '<article class="card admin-metric admin-metric--' + tone + '"><div class="admin-metric__top"><span>' + e(label) + '</span><span class="admin-metric__icon" aria-hidden="true">' + ({ accounts: "◉", verified: "✓", requests: "↗", services: "▤", completion: "%" }[icon]) + '</span></div><strong class="admin-metric__value">' + (icon === "completion" ? e(value) : e(count(value))) + '</strong><span class="admin-metric__hint">' + e(hint) + '</span></article>').join("") + '</section>';
+    const requestStatuses = [["submitted", "تم الإرسال"], ["waiting_lawyer", "بانتظار المحامي"], ["under_review", "قيد المراجعة"], ["accepted", "مقبول"], ["in_progress", "قيد التنفيذ"], ["completed", "مكتمل"], ["rejected", "مرفوض"], ["cancelled", "ملغي"]];
+    const requestBars = requestStatuses.map(([key, label]) => {
+      const value = Number(requests[key]) || 0;
+      return '<div class="admin-status-row"><div class="admin-status-row__label"><span>' + e(label) + '</span><strong>' + e(count(value)) + ' <small>' + e(percent(value, totalRequests)) + '</small></strong></div><progress class="admin-status-progress" max="' + (totalRequests || 1) + '" value="' + Math.min(value, totalRequests || 1) + '" aria-label="' + e(label) + '"></progress></div>';
+    }).join("");
+    const roles = report.userRoleCounts || {};
+    const roleLabels = { client: "العملاء", lawyer: "المحامون", admin: "مديرو المنصة", verifier: "مراجعو التوثيق" };
+    const roleBars = Object.keys(roleLabels).map((key) => [key, roleLabels[key], Number(roles[key]) || 0]);
+    const maxRoleCount = Math.max(1, ...roleBars.map((item) => item[2]));
+    const accountBars = roleBars.map(([, label, value]) => '<div class="admin-status-row"><div class="admin-status-row__label"><span>' + e(label) + '</span><strong>' + e(count(value)) + '</strong></div><progress class="admin-status-progress" max="' + maxRoleCount + '" value="' + value + '" aria-label="' + e(label) + '"></progress></div>').join("");
+    const verification = report.lawyerVerificationCounts || {};
+    const verificationRows = [["المعتمدون", verifiedLawyers], ["بانتظار المراجعة", pendingVerifications], ["المرفوضون", rejectedVerifications]];
+    const verificationBars = verificationRows.map(([label, value]) => '<div class="admin-status-row"><div class="admin-status-row__label"><span>' + e(label) + '</span><strong>' + e(count(value)) + '</strong></div><progress class="admin-status-progress" max="' + (totalLawyerProfiles || 1) + '" value="' + Math.min(value, totalLawyerProfiles || 1) + '" aria-label="' + e(label) + '"></progress></div>').join("");
+    const panels = '<div class="admin-dashboard-grid admin-report-grid"><section class="card admin-dashboard-panel"><div class="admin-panel-header"><div><span class="eyebrow">ملخص تشغيلي</span><h2>توزيع الطلبات</h2><p>أعداد إجمالية حسب حالة الطلب.</p></div><div class="admin-panel-total"><strong>' + e(count(totalRequests)) + '</strong><span>إجمالي الطلبات</span></div></div>' + (totalRequests ? '<div class="admin-status-list">' + requestBars + '</div>' : '<div class="admin-dashboard-empty"><strong>لا توجد طلبات مسجلة حتى الآن</strong><p>سيظهر التوزيع عند تسجيل الطلبات.</p></div>') + '</section><section class="card admin-dashboard-panel"><div class="admin-panel-header"><div><span class="eyebrow">الحسابات</span><h2>التوزيع حسب نوع الحساب</h2><p>أعداد مجمّعة بحسب الدور فقط.</p></div></div><div class="admin-status-list">' + accountBars + '</div></section><section class="card admin-dashboard-panel"><div class="admin-panel-header"><div><span class="eyebrow">الملفات المهنية</span><h2>حالة توثيق المحامين</h2><p>توزيع مجمّع لحالة المراجعة المهنية.</p></div><div class="admin-panel-total"><strong>' + e(count(totalLawyerProfiles)) + '</strong><span>إجمالي الملفات</span></div></div>' + (totalLawyerProfiles ? '<div class="admin-status-list">' + verificationBars + '</div>' : '<div class="admin-dashboard-empty"><strong>لا توجد ملفات مهنية</strong><p>ستظهر حالة التوثيق عند تسجيل ملفات المحامين.</p></div>') + '</section><section class="admin-privacy-note admin-report-privacy"><span class="admin-privacy-note__icon" aria-hidden="true">◆</span><div><h2>نطاق التقرير</h2><p>يعرض هذا التقرير أعدادًا مجمّعة فقط، ولا يتضمن أسماء أو أرقام تواصل أو تفاصيل الطلبات والمحادثات والمستندات.</p><span>المؤشرات مستخرجة من الخادم.</span></div><span class="badge badge--success">بيانات مجمّعة</span></section></div>';
+    wrap("تقارير المنصة", "مؤشرات تشغيلية مجمّعة دون محتوى الطلبات أو بيانات أصحاب الحسابات.", '<div class="admin-dashboard admin-reports">' + metricCards + panels + '</div>');
+    window.addEventListener("mowakal:languagechange", () => reports(), { once: true });
+  }
   function settings() { wrap("الإعدادات", "إعدادات عامة قابلة للتوسعة مع ربط لوحة الإدارة بالباكند.", '<section class="card card--padded"><form data-settings><div class="form-grid"><label>اسم المنصة<input value="MOWAKAL" required></label><label>البريد الإداري<input type="email" value="admin@mowakal.sa" required></label><label>المنطقة الزمنية<select><option>Asia/Riyadh</option></select></label><label>لغة الواجهة<select><option>العربية</option></select></label></div><label class="check-row"><input type="checkbox" checked> تفعيل إشعارات مراجعة التوثيق</label><label class="check-row"><input type="checkbox" checked> تسجيل الأحداث الإدارية</label><div class="form-actions"><button class="button button--primary\">حفظ الإعدادات</button></div></form></section>'); document.querySelector("[data-settings]").addEventListener("submit", (event) => { event.preventDefault(); ui.showToast("تم حفظ إعدادات المنصة.", "success"); }); }
   function init() { const page = document.body.dataset.appPage; if (!page) return; const map = { "client-dashboard": () => dashboard("client"), "client-services": services, "client-requests": () => requestsPage("client"), "client-request-details": () => requestDetails("client"), "client-new-request": wizard, "client-consultations": consultations, "client-cases": () => casesPage("client"), "client-case-details": () => caseDetails("client"), "client-appointments": () => { wrap("المواعيد", "نظّم مواعيدك القادمة وتابع الاجتماعات السابقة.", '<section class="card card--padded">' + header("قائمة المواعيد", "المواعيد المرتبطة بطلباتك.") + d.appointments.map((item) => '<div class="appointment-item"><span class="appointment-item__date">' + e(item.date) + '<strong>' + e(item.time) + '</strong></span><div><strong>' + e(item.title) + '</strong><span>' + e(lawyerName(item.lawyerId)) + '</span></div>' + ui.statusBadge(item.status) + '</div>').join("") + '</section>'); }, "client-documents": () => listPage("documents"), "client-messages": () => messages("client"), "client-payments": () => listPage("payments"), "client-reviews": () => admin("reviews"), "client-profile": () => profile("client"), "lawyer-dashboard": () => dashboard("lawyer"), "lawyer-requests": () => requestsPage("lawyer"), "lawyer-request-details": () => requestDetails("lawyer"), "lawyer-consultations": consultations, "lawyer-cases": () => casesPage("lawyer"), "lawyer-case-details": () => caseDetails("lawyer"), "lawyer-clients": () => listPage("clients"), "lawyer-client-details": clientDetails, "lawyer-documents": () => listPage("documents"), "lawyer-calendar": calendar, "lawyer-messages": () => messages("lawyer"), "lawyer-billing": billing, "lawyer-reviews": () => admin("reviews"), "lawyer-profile": () => profile("lawyer"), "admin-dashboard": () => dashboard("admin"), "admin-users": () => admin("users"), "admin-clients": () => admin("clients"), "admin-lawyers": () => admin("lawyers"), "admin-verifications": verifications, "admin-verification-details": verificationDetails, "admin-services": adminServices, "admin-requests": () => requestsPage("admin"), "admin-request-details": () => requestDetails("admin"), "admin-consultations": () => admin("consultations"), "admin-cases": () => admin("cases"), "admin-documents": () => admin("documents"), "admin-payments": () => admin("payments"), "admin-reviews": () => admin("reviews"), "admin-activity": activityPage, "admin-reports": reports, "admin-settings": settings }; (map[page] || (() => wrap("الصفحة غير متاحة", "تعذر فتح الصفحة المطلوبة.", '<section class="card card--padded">' + empty("الصفحة غير متاحة") + '</section>')))(); }
   const adminReadablePages = new Set(["admin-dashboard", "admin-users", "admin-services", "admin-activity", "admin-reports", "admin-settings"]);
@@ -556,17 +618,49 @@
       const upload = form.querySelector("[data-files]");
       upload.disabled = true;
       upload.closest("label").replaceWith(Object.assign(document.createElement("p"), { className: "field-help", textContent: "رفع المستندات غير متاح حاليًا. لا تختَر ملفات حساسة قبل تفعيل التخزين الآمن." }));
-      form.querySelectorAll('[name="date"], [name="time"], [name="method"]').forEach((field) => field.closest("label").hidden = true);
+      const preferredDateFields = [...form.querySelectorAll('[name="date"], [name="time"]')];
+      const methodField = form.querySelector('[name="method"]');
+      if (methodField) methodField.closest("label").hidden = true;
+      const appointmentGuidance = document.createElement("p");
+      appointmentGuidance.className = "field-help appointment-guidance";
+      appointmentGuidance.hidden = true;
+      form.querySelector('[data-step="3"] .form-grid')?.insertAdjacentElement("afterend", appointmentGuidance);
+      const updateAppointmentFields = () => {
+        const serviceId = form.querySelector('[name="service"]:checked')?.value || "";
+        const isConsultation = serviceId === "SERV-001" || /consultation|استشار/i.test(serviceName(serviceId));
+        const hasLawyer = Boolean(form.elements.lawyer?.value);
+        if (!isConsultation) preferredDateFields.forEach((field) => { field.value = ""; });
+        preferredDateFields.forEach((field) => { field.closest("label").hidden = !(isConsultation && hasLawyer); });
+        appointmentGuidance.hidden = !isConsultation;
+        if (isConsultation) appointmentGuidance.textContent = hasLawyer
+          ? "إذا اقترحت موعدًا، فسيظهر في تقويم المحامي بعد قبول الطلب."
+          : "اختر محاميًا لتحديد موعد الآن، أو أرسل الطلب لترشيح محامٍ واقترح الموعد لاحقًا.";
+      };
+      form.addEventListener("change", updateAppointmentFields);
+      updateAppointmentFields();
       form.querySelector('[data-step="3"] h2').textContent = "المحامي المفضل";
       form.querySelector("[data-next]").addEventListener("click", () => { form.querySelectorAll("[data-summary] .detail-item").forEach((row) => { if (row.querySelector("span")?.textContent === "طريقة التواصل") row.remove(); }); });
       form.querySelector("[data-next]").addEventListener("click", async (event) => {
         if (!form.querySelector('[data-step="4"]').classList.contains("is-active")) return;
         event.stopImmediatePropagation();
         const buttonEl = event.currentTarget;
-        buttonEl.disabled = true;
         const values = new FormData(form);
+        const date = String(values.get("date") || "");
+        const time = String(values.get("time") || "");
+        const lawyerId = String(values.get("lawyer") || "");
+        if (Boolean(date) !== Boolean(time)) { ui.showToast("أدخل التاريخ والوقت معًا لإرسال اقتراح الموعد.", "warning"); return; }
+        let appointmentDate;
+        if (date && time) {
+          if (!lawyerId) { ui.showToast("اختر محاميًا قبل اقتراح موعد.", "warning"); return; }
+          const selectedDate = new Date(date + "T" + time);
+          if (!Number.isFinite(selectedDate.getTime()) || selectedDate <= new Date()) { ui.showToast("تاريخ الموعد غير صالح", "warning"); return; }
+          appointmentDate = selectedDate.toISOString();
+        }
+        buttonEl.disabled = true;
         try {
-          const result = await api().request("/api/requests", { method: "POST", authenticated: true, body: { serviceId: values.get("service"), title: values.get("title"), description: values.get("description"), urgency: values.get("urgency"), city: values.get("city"), lawyerId: values.get("lawyer") || null } });
+          const payload = { serviceId: values.get("service"), title: values.get("title"), description: values.get("description"), urgency: values.get("urgency"), city: values.get("city"), lawyerId: lawyerId || null };
+          if (appointmentDate) payload.appointmentDate = appointmentDate;
+          const result = await api().request("/api/requests", { method: "POST", authenticated: true, body: payload });
           location.href = pageLink("client", "request-details.html", result.requestId);
         } catch (error) { ui.showToast(error.message, "danger"); buttonEl.disabled = false; }
       }, true);
@@ -621,7 +715,7 @@
     const target = document.querySelector("[data-consultation-grid]");
     const buttons = document.querySelectorAll("[data-filter]");
     let selected = "all";
-    const state = (record) => record.request?.status === "completed" || record.legacy?.status === "completed" ? "completed" : record.appointment || record.legacy?.status === "scheduled" ? "scheduled" : "pending";
+    const state = (record) => record.request?.status === "completed" || record.appointment?.status === "completed" || record.legacy?.status === "completed" ? "completed" : record.appointment?.status === "scheduled" || (!live() && record.legacy?.status === "scheduled") ? "scheduled" : "pending";
     const draw = () => {
       const list = records.filter((record) => selected === "all" || state(record) === selected);
       target.innerHTML = list.length ? list.map((record) => {
@@ -702,7 +796,7 @@
   function calendar() {
     let shown = new Date();
     let selectedDay = "";
-    const appointments = d.appointments || [];
+    const appointments = (d.appointments || []).filter((item) => item.status !== "pending");
     const render = () => {
       const year = shown.getFullYear();
       const month = shown.getMonth();
@@ -719,7 +813,7 @@
         cells.push('<button class="calendar-day ' + (selectedDay === dateKey ? "is-selected" : "") + (dateKey === key(new Date()) ? " is-current" : "") + '" type="button" data-day="' + dateKey + '" aria-label="' + e(dateKey) + '"><span class="calendar-day__number">' + day + '</span>' + (events.length ? '<span class="calendar-day__event">' + events.length + ' ' + (document.documentElement.lang === "en" ? "appointment(s)" : "مواعيد") + '</span>' : "") + '</button>');
       }
       const visible = selectedDay ? appointments.filter((item) => item.date?.slice(0, 10) === selectedDay) : appointments.filter((item) => item.date?.slice(0, 7) === year + "-" + String(month + 1).padStart(2, "0"));
-      const eventList = visible.length ? visible.map((item) => '<a class="mini-list__item" href="' + pageLink("lawyer", "request-details.html", item.requestId) + '"><span>◷</span><div><strong>' + e(item.title) + '</strong><small>' + e(item.date || "") + ' · ' + e(item.time || "") + '</small></div>' + ui.statusBadge(item.status) + '</a>').join("") : empty("لا توجد مواعيد في هذا التاريخ", "تُعرض هنا المواعيد المسجلة على الطلبات المرتبطة بحسابك.");
+      const eventList = visible.length ? visible.map((item) => '<article class="calendar-event"><div class="calendar-event__top"><span class="calendar-event__time">◷ ' + e(item.time || "") + '</span>' + ui.statusBadge(item.status) + '</div><h3>' + e(item.title || "استشارة قانونية") + '</h3><p><strong>العميل</strong><span>' + e(item.clientName || clientName(item.clientId)) + '</span></p><p><strong>الخدمة</strong><span>' + e(item.serviceName || serviceName("SERV-001")) + '</span></p>' + (item.notes ? '<p><strong>ملاحظة الموعد</strong><span>' + e(item.notes) + '</span></p>' : '') + '<div class="calendar-event__footer"><span>' + e(item.date || "") + '</span><a class="button button--outline button--small" href="' + pageLink("lawyer", "request-details.html", item.requestId) + '">تفاصيل الطلب</a></div></article>').join("") : empty("لا توجد مواعيد في هذا التاريخ", "تُعرض هنا المواعيد المقبولة والمسجلة على طلباتك.");
       wrap("المواعيد والتقويم", "تقويم يعرض المواعيد المسجلة على طلباتك.", '<section class="calendar-layout"><div class="card card--padded"><div class="calendar-header"><button class="button button--outline button--small" type="button" data-month="previous" aria-label="الشهر السابق">‹</button><h2>' + e(monthLabel) + '</h2><button class="button button--outline button--small" type="button" data-month="next" aria-label="الشهر التالي">›</button></div><div class="calendar-grid">' + weekdays.map((day) => '<span class="calendar-grid__weekday">' + e(day) + '</span>').join("") + '</div><div class="calendar-grid">' + cells.join("") + '</div></div><aside class="card card--padded">' + header(selectedDay || "مواعيد الشهر", "المواعيد المحفوظة على طلباتك.") + eventList + '</aside></section>');
     };
     render();
@@ -748,11 +842,7 @@
       adminServicesLivePage();
       return;
     }
-    if (live() && document.body.dataset.appPage === "admin-reports") {
-      const counts = d.adminStats.requestCounts || {};
-      wrap("تقارير المنصة", "مؤشرات مجمعة دون محتوى الطلبات.", stats([["المستخدمون", String(d.adminStats.totalUsers), "حسابات المنصة", "gold"], ["المحامون الموثقون", String(d.adminStats.verifiedLawyers), "ملفات مهنية معتمدة", "success"], ["الطلبات النشطة", String(Object.entries(counts).filter(([status]) => !["completed", "rejected"].includes(status)).reduce((sum, [, total]) => sum + total, 0)), "دون تفاصيل شخصية", "info"]]));
-      return;
-    }
+    if (document.body.dataset.appPage === "admin-reports") { reports(); return; }
     if (live() && document.body.dataset.appPage === "admin-settings") { wrap("الإعدادات", "تدار إعدادات الاتصال والصلاحيات من بيئة الخادم.", '<section class="card card--padded">' + empty("لا توجد إعدادات قابلة للتعديل هنا", "لا يُعرض نموذج حفظ صوري في الوضع المتصل.") + '</section>'); return; }
     if (live() && document.body.dataset.appPage === "client-appointments") { appointmentsPage(); return; }
     if (live() && new Set(["client-reviews", "lawyer-reviews"]).has(document.body.dataset.appPage)) { wrap("التقييمات", "تظهر التقييمات بعد إضافة سجل تقييمات متصل بالمنصة.", '<section class="card card--padded">' + empty("لا توجد تقييمات محفوظة", "لم تُفعّل واجهة تخزين التقييمات بعد.") + '</section>'); return; }

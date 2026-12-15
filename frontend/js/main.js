@@ -186,9 +186,10 @@
       data.clients = [{ id: result.user.id, name: result.user.name, initials: initials(result.user.name), email: result.user.email, phone: result.user.phone || "", city: result.user.city || "", status: "active", requests: data.requests.length, cases: 0 }];
       return;
     }
+    const needsClientDirectory = ["lawyer-clients", "lawyer-client-details"].includes(document.body.dataset.appPage);
     const [profile, clients] = await Promise.all([
       api.request("/api/me/lawyer-profile", { authenticated: true }),
-      api.request("/api/clients", { authenticated: true })
+      needsClientDirectory ? api.request("/api/clients", { authenticated: true }) : Promise.resolve({ clients: [] })
     ]);
     data.lawyers = [{ ...profile.lawyer, email: result.user.email, phone: result.user.phone || "" }, ...data.lawyers.filter((item) => item.id !== profile.lawyer.id)];
     data.clients = clients.clients;

@@ -521,3 +521,48 @@ body.language-en .admin-quick-link__arrow { transform: rotate(180deg); }
   .admin-panel-total { justify-items: start; min-width: 0; }
   .admin-privacy-note { flex-wrap: wrap; padding: 15px; }
 }
+
+.request-client-dialog { width: min(560px, 100%); }
+.request-client-dialog .detail-grid { margin: 0; }
+
+.calendar-event {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--gold-500);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+}
+
+.calendar-event__top,
+.calendar-event__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calendar-event__time { color: var(--navy-800); font-weight: 800; font-variant-numeric: tabular-nums; }
+.calendar-event h3 { margin: 0; color: var(--navy-900); font-size: 1rem; }
+.calendar-event p { display: flex; flex-wrap: wrap; gap: 5px 10px; margin: 0; color: var(--text-secondary); font-size: .84rem; line-height: 1.55; }
+.calendar-event p strong { color: var(--text-primary); }
+.calendar-event__footer { padding-top: 9px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: .78rem; }
+
+.admin-report-grid > .admin-report-privacy { grid-column: 1 / -1; }
+.admin-report-empty { display: grid; justify-items: center; padding: clamp(28px, 5vw, 56px); text-align: center; }
+.admin-report-empty h2 { margin: 15px 0 5px; color: var(--navy-900); font-size: 1.2rem; }
+.admin-report-empty p { max-width: 520px; margin: 0; color: var(--text-secondary); line-height: 1.7; }
+.admin-report-empty .button { margin-top: 18px; }
+.admin-report-empty__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--gold-100); color: var(--navy-800); font-size: 1.4rem; }
+.admin-status-row__label small { color: var(--text-muted); font-size: .74rem; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .admin-report-grid > .admin-report-privacy { grid-column: auto; }
+}
+
+@media (max-width: 480px) {
+  .calendar-event__footer { align-items: flex-start; flex-direction: column; }
+  .calendar-event__footer .button { width: 100%; }
+}

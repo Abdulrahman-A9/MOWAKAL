@@ -130,16 +130,32 @@
     updateDashboardUser(result.user);
     if (result.user.role !== role) throw new Error("هذا الحساب لا يملك صلاحية هذه المساحة");
     if (role === "admin") {
-      const [users, services, activity, stats] = await Promise.all([
-        api.request("/api/admin/users", { authenticated: true }),
-        api.request("/api/admin/services", { authenticated: true }),
-        api.request("/api/admin/activity", { authenticated: true }),
-        api.request("/api/admin/stats", { authenticated: true })
-      ]);
-      data.users = users.users.map((item) => ({ id: item.id, name: item.name, roleKey: item.role, role: roles[item.role] || item.role, statusKey: item.status, status: statuses[item.status] || item.status, createdAt: item.createdAt }));
-      data.services = services.services;
-      data.activities = activity.activities;
-      data.adminStats = stats.stats;
+      emptyPrivateCollections();
+      data.users = [];
+      data.services = [];
+      data.adminStats = null;
+      const adminPage = document.body.dataset.appPage;
+      if (adminPage === "admin-dashboard") {
+        try {
+          const stats = await api.request("/api/admin/stats", { authenticated: true });
+          data.adminStats = stats.stats;
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) throw error;
+          data.adminStats = null;
+        }
+      } else if (adminPage === "admin-reports") {
+        const stats = await api.request("/api/admin/stats", { authenticated: true });
+        data.adminStats = stats.stats;
+      } else if (adminPage === "admin-users") {
+        const users = await api.request("/api/admin/users", { authenticated: true });
+        data.users = users.users.map((item) => ({ id: item.id, name: item.name, roleKey: item.role, role: roles[item.role] || item.role, statusKey: item.status, status: statuses[item.status] || item.status, createdAt: item.createdAt }));
+      } else if (adminPage === "admin-services") {
+        const services = await api.request("/api/admin/services", { authenticated: true });
+        data.services = services.services;
+      } else if (adminPage === "admin-activity") {
+        const activity = await api.request("/api/admin/activity", { authenticated: true });
+        data.activities = activity.activities;
+      }
       return;
     }
     emptyPrivateCollections();
@@ -200,13 +216,10 @@
       const destination = routeFor(api.user.role);
       if (destination) { window.location.replace(destination); return; }
     }
-    if (api.enabled) form.querySelector("[name=role]")?.closest(".field")?.setAttribute("hidden", "");
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!api.enabled) {
-        const role = form.querySelector("[name=role]").value;
-        ui.showToast("تم تسجيل الدخول بنجاح. جارٍ فتح مساحتك...");
-        window.setTimeout(() => { window.location.href = routeFor(role) || routeFor("client"); }, 650);
+        ui.showToast("يتطلب تسجيل الدخول اتصالًا بخادم المنصة. حاول مرة أخرى عند توفر الاتصال.", "danger");
         return;
       }
       const submit = form.querySelector("[type=submit]");

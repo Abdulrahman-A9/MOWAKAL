@@ -235,15 +235,60 @@
   }
 
   function adminDashboard() {
-    const lawyerCount = d.users.filter((item) => item.role === "محامٍ").length;
-    const activeServices = d.services.filter((item) => item.active).length;
-    const overview = stats([["حسابات المنصة", String(live() ? d.adminStats.totalUsers : d.users.length), "معرّفات وأدوار فقط", "gold"], ["المحامون الموثقون", String(live() ? d.adminStats.verifiedLawyers : lawyerCount), "عدد إجمالي", "success"], ["الخدمات المتاحة", String(activeServices), "كتالوج عام", "info"], ["أحداث التدقيق", String(d.activities.length), "آخر ١٠٠ حدث", "warning"]]);
-    const actions = '<section class="card card--padded"><div class="card-header"><div><h2>إجراءات المنصة</h2><p>إدارة الجوانب العامة من دون فتح محتوى علاقة المحامي بالعميل.</p></div></div><div class="quick-actions">' +
-      '<a class="quick-action" href="' + href("admin/users.html") + '"><span>إدارة الحسابات الأساسية</span><span>←</span></a>' +
-      '<a class="quick-action" href="' + href("admin/services.html") + '"><span>إدارة الخدمات</span><span>←</span></a>' +
-      '<a class="quick-action" href="' + href("admin/reports.html") + '"><span>عرض التقارير المجمّعة</span><span>←</span></a></div></section>';
-    const privacyNote = '<section class="card card--padded"><div class="card-header"><div><h2>نطاق لوحة الإدارة</h2><p>لا تعرض هذه المساحة الرسائل أو تفاصيل القضايا أو المستندات أو بيانات الدفع الشخصية.</p></div><span class="badge badge--success">بيانات محدودة</span></div><p class="field-help">' + (live() ? 'تُفرض الصلاحيات وقيود الخصوصية من الخادم.' : 'هذه واجهة ثابتة بلا مصادقة أو خادم؛ لا تربط بها بيانات مستخدمين حقيقية قبل تطبيق الصلاحيات في الـ API.') + '</p></section>';
-    wrap("لوحة إدارة المنصة", "مؤشرات عامة ومجمّعة لإدارة إعدادات المنصة وخدماتها.", overview + '<div class="dashboard-grid dashboard-grid--equal">' + actions + privacyNote + '</div>');
+    const dashboardStats = d.adminStats;
+    const hasStats = Boolean(dashboardStats);
+    const locale = window.MOWAKAL_I18N?.language === "en" ? "en-US" : "ar-SA";
+    const formatCount = (value) => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Number(value) || 0);
+    const valueOrPending = (value) => hasStats && value != null ? formatCount(value) : "—";
+    const metricItems = [
+      ["الحسابات المسجلة", dashboardStats?.totalUsers, "إجمالي حسابات المنصة", "accounts", "gold"],
+      ["المحامون الموثقون", dashboardStats?.verifiedLawyers, "ملفات مهنية معتمدة", "verified", "success"],
+      ["طلبات التوثيق المعلّقة", dashboardStats?.pendingLawyerVerifications, "تحتاج إلى مراجعة مهنية", "pending", "warning"],
+      ["الخدمات النشطة", dashboardStats?.activeServices, "الخدمات المتاحة في الكتالوج", "services", "info"],
+      ["الطلبات النشطة", dashboardStats?.activeRequests, "إجمالي مجمّع حسب الحالة", "requests", "navy"]
+    ];
+    const metrics = '<section class="admin-kpi-grid" aria-label="المؤشرات التشغيلية">' + metricItems.map(([label, value, hint, icon, tone]) =>
+      '<article class="card admin-metric admin-metric--' + tone + '"><div class="admin-metric__top"><span>' + e(label) + '</span><span class="admin-metric__icon" aria-hidden="true">' + ({ accounts: "◉", verified: "✓", pending: "◷", services: "▤", requests: "↗" }[icon]) + '</span></div><strong class="admin-metric__value">' + e(valueOrPending(value)) + '</strong><span class="admin-metric__hint">' + e(hasStats && value != null ? hint : hasStats ? "يتطلب تحديث الخادم" : "تظهر المؤشرات بعد الاتصال بالخادم") + '</span></article>'
+    ).join("") + '</section>';
+
+    const requestCounts = dashboardStats?.requestCounts || {};
+    const totalRequests = Object.values(requestCounts).reduce((total, count) => total + (Number(count) || 0), 0);
+    const requestStatuses = [
+      ["submitted", "تم الإرسال"],
+      ["under_review", "قيد المراجعة"],
+      ["waiting_lawyer", "بانتظار المحامي"],
+      ["accepted", "مقبول"],
+      ["in_progress", "قيد التنفيذ"],
+      ["completed", "مكتمل"],
+      ["rejected", "مرفوض"],
+      ["cancelled", "ملغي"]
+    ];
+    const requestRows = requestStatuses.map(([key, label]) => {
+      const count = Number(requestCounts[key]) || 0;
+      const max = totalRequests || 1;
+      return '<div class="admin-status-row"><div class="admin-status-row__label"><span>' + e(label) + '</span><strong>' + e(formatCount(count)) + '</strong></div><progress class="admin-status-progress" max="' + max + '" value="' + Math.min(count, max) + '" aria-label="' + e(label) + '"></progress></div>';
+    }).join("");
+    const requestStatusContent = !hasStats
+      ? '<div class="admin-dashboard-empty"><strong>المؤشرات غير متاحة حاليًا</strong><p>يلزم اتصال لوحة الإدارة بالخادم لعرض الأعداد الفعلية.</p><button class="button button--outline button--small" type="button" data-admin-stats-retry>إعادة المحاولة</button></div>'
+      : totalRequests
+        ? '<div class="admin-status-list">' + requestRows + '</div>'
+        : '<div class="admin-dashboard-empty"><strong>لا توجد طلبات مسجلة حتى الآن</strong><p>سيظهر توزيع الحالات عند تسجيل الطلبات.</p></div>';
+    const requestPanel = '<section class="card admin-dashboard-panel"><div class="admin-panel-header"><div><span class="eyebrow">مؤشر تشغيلي</span><h2>حالات الطلبات</h2><p>توزيع إجمالي للطلبات المسجلة في المنصة.</p></div><div class="admin-panel-total"><strong>' + e(hasStats ? formatCount(totalRequests) : "—") + '</strong><span>إجمالي الطلبات</span></div></div>' + requestStatusContent + '</section>';
+
+    const links = [
+      ["◉", "إدارة المستخدمين", "عرض الحسابات وحالاتها", "admin/users.html"],
+      ["▤", "إدارة الخدمات", "تحديث كتالوج الخدمات العامة", "admin/services.html"],
+      ["✓", "مراجعة توثيق المحامين", "تظهر إجراءات المراجعة ضمن قائمة المستخدمين", "admin/users.html"],
+      ["▥", "التقارير المجمّعة", "مراجعة مؤشرات المنصة حسب الحالة", "admin/reports.html"],
+      ["↻", "سجل الأنشطة", "فتح سجل التدقيق في صفحته المخصصة", "admin/activity.html"]
+    ];
+    const actionPanel = '<section class="card admin-dashboard-panel"><div class="admin-panel-header"><div><span class="eyebrow">إدارة آمنة</span><h2>الوصول السريع</h2><p>انتقل مباشرة إلى مهام إدارة المنصة.</p></div></div><nav class="admin-link-list" aria-label="روابط إدارة المنصة">' + links.map(([icon, title, description, path]) =>
+      '<a class="admin-quick-link" href="' + href(path) + '"><span class="admin-quick-link__icon" aria-hidden="true">' + icon + '</span><span class="admin-quick-link__copy"><strong>' + e(title) + '</strong><small>' + e(description) + '</small></span><span class="admin-quick-link__arrow" aria-hidden="true">←</span></a>'
+    ).join("") + '</nav></section>';
+    const privacyNote = '<section class="admin-privacy-note" aria-label="نطاق الخصوصية"><span class="admin-privacy-note__icon" aria-hidden="true">◆</span><div><h2>الخصوصية في لوحة الإدارة</h2><p>تعرض المؤشرات أعدادًا مجمّعة فقط. ولا تعرض أسماء العملاء أو المحامين، أو أرقام حساباتهم، أو تفاصيل الطلبات والقضايا والمحادثات والمستندات والمدفوعات.</p><span>' + (hasStats ? "المؤشرات مستخرجة كأعداد مجمّعة من الخادم." : "لا تُعرض أي بيانات حسابات عند عدم اتصال الخادم.") + '</span></div><span class="badge badge--success">بيانات مجمّعة</span></section>';
+    wrap("لوحة إدارة المنصة", "نظرة تشغيلية على نشاط المنصة، بمؤشرات إجمالية تساعدك على متابعة الجاهزية.", '<div class="admin-dashboard">' + metrics + '<div class="admin-dashboard-grid">' + requestPanel + actionPanel + '</div>' + privacyNote + '</div>', '<span class="admin-connection-state ' + (hasStats ? "is-connected" : "is-unavailable") + '" role="status"><span aria-hidden="true"></span>' + (hasStats ? "الخادم متصل" : "تعذر الاتصال بالخادم") + '</span>');
+    root().querySelector("[data-admin-stats-retry]")?.addEventListener("click", () => window.location.reload());
+    window.addEventListener("mowakal:languagechange", () => adminDashboard(), { once: true });
   }
 
   function dashboard(role) {

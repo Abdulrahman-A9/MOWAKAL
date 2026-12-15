@@ -489,12 +489,23 @@ function createApp({ db, jwtSecret, allowedOrigins = [], logger = console }) {
     res.json({ status: "ok", ...result });
   }));
   app.get("/api/admin/stats", authenticate, allow("admin"), route(async (req, res) => {
-    const [users, lawyers, requests] = await Promise.all([
+    const [users, verifiedLawyers, pendingLawyers, activeServices, requests] = await Promise.all([
       query("SELECT COUNT(*) AS total FROM users"),
-      query("SELECT COUNT(*) AS total FROM lawyers WHERE verified = 1"),
+      query("SELECT COUNT(*) AS total FROM lawyers WHERE verified = 1 AND verification_status = 'approved'"),
+      query("SELECT COUNT(*) AS total FROM lawyers WHERE verification_status = 'pending'"),
+      query("SELECT COUNT(*) AS total FROM services WHERE active = 1"),
       query("SELECT status, COUNT(*) AS total FROM requests GROUP BY status")
     ]);
-    res.json({ status: "ok", stats: { totalUsers: Number(users[0].total), verifiedLawyers: Number(lawyers[0].total), requestCounts: Object.fromEntries(requests.map((row) => [row.status, Number(row.total)])) } });
+    const requestCounts = Object.fromEntries(requests.map((row) => [row.status, Number(row.total)]));
+    const activeRequests = Object.entries(requestCounts).reduce((total, [status, count]) => total + (["completed", "rejected", "cancelled"].includes(status) ? 0 : count), 0);
+    res.json({ status: "ok", stats: {
+      totalUsers: Number(users[0].total),
+      verifiedLawyers: Number(verifiedLawyers[0].total),
+      pendingLawyerVerifications: Number(pendingLawyers[0].total),
+      activeServices: Number(activeServices[0].total),
+      activeRequests,
+      requestCounts
+    } });
   }));
   app.get("/api/admin/activity", authenticate, allow("admin"), route(async (req, res) => {
     const rows = await query("SELECT id, actor_id, action, resource_type, resource_id, created_at FROM audit_events ORDER BY id DESC LIMIT 100");
